@@ -74,6 +74,7 @@ details[open] summary{margin-bottom:10px}
 dialog{padding:0;background:#09282a;color:white;border:0;border-radius:18px;width:min(94vw,130vh,1100px);max-width:none;overflow:hidden}
 dialog::backdrop{background:#031a20d6;backdrop-filter:blur(10px)}
 dialog form{display:flex;justify-content:end}
+#movieStatus{align-self:center;margin-right:auto;padding-left:16px;font-size:1rem}
 dialog button{font-size:2rem;padding:0;width:54px}
 dialog video{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}
 .panel{display:grid;grid-template-columns:1.12fr 1fr;align-items:center;max-width:1220px}

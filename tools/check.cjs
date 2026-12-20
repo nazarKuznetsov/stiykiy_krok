@@ -87,12 +87,9 @@ const {chromium} = require('playwright')
  })
  await p.reload()
  assert(await p.locator('#start').isVisible())
- await p.evaluate(async()=>{
-    const v=document.querySelector('dialog video')
-    v.muted=true
-    v.textTracks[0].mode='showing'
-    await v.play()
- })
+ await click('#watch')
+ await p.waitForFunction(()=>document.querySelector('#movie video').currentTime>0)
+ await p.locator('#movie track').evaluate(t=>{t.track.mode='showing'})
  const expectedCaptions=readFileSync('site/media/krok.vtt','utf8').trim().split(/\r?\n\r?\n/).slice(1)
    .map(block=>block.split(/\r?\n/).slice(1).join('\n'))
  assert(expectedCaptions.length>0)
@@ -104,7 +101,16 @@ const {chromium} = require('playwright')
  assert.equal(duration,26)
  assert.deepEqual(cues.map(c=>c.text),expectedCaptions)
  assert(cues.every((c,i)=>c.start>=(cues[i-1]?.end??0) && c.start<c.end && c.end<=duration))
- await p.locator('#movie video').evaluate(v=>{v.playbackRate=4})
+ await p.locator('#movie video').evaluate((v,last)=>{
+   v.pause()
+   v.currentTime=(last.start+last.end)/2
+ },cues.at(-1))
+ await p.waitForFunction(()=>{
+   const v=document.querySelector('#movie video')
+   return !v.seeking && v.readyState>=2 && v.querySelector('track').track.activeCues?.length===1
+ },null,{timeout:8000})
+ assert.equal(await p.locator('#movie track').evaluate(t=>t.track.activeCues[0].text),expectedCaptions.at(-1))
+ await p.locator('#movie video').evaluate(v=>v.play())
  await p.waitForFunction(()=>document.querySelector('#movie video').ended,null,{timeout:20000})
  assert.deepEqual(errors,[])
  assert.deepEqual(external,[])

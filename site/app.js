@@ -322,13 +322,40 @@ motion.hidden = false
 updateMotion()
 if (!reduced.matches) playPark()
 reduced.addEventListener('change', () => { if (reduced.matches) park.pause() })
-el('watch').onclick = () => {
+// Pages returns the whole MP4 for range requests. A local object URL lets the
+// player seek to any frame. Keep one copy for replays during this page visit.
+let storyRequest
+el('watch').onclick = async () => {
   resumePark = !park.paused
   park.pause()
   movie.showModal()
+  if (location.protocol !== 'file:' && !video.src.startsWith('blob:')) {
+    const request = storyRequest = new AbortController()
+    const timeout = setTimeout(()=>request.abort(),12000)
+    video.controls = false
+    el('movieStatus').textContent = 'Завантажуємо відео…'
+    try {
+      const response = await fetch(video.src,{signal:request.signal})
+      if (response.ok && response.headers.get('Content-Type')?.startsWith('video/mp4')) {
+        const file = await response.blob()
+        if (storyRequest===request && movie.open) video.src = URL.createObjectURL(file)
+      }
+    } catch {
+      // Fall back to the original streaming source on slow connections.
+    } finally {
+      clearTimeout(timeout)
+    }
+    if (storyRequest!==request || !movie.open) return
+    storyRequest = null
+    video.controls = true
+    el('movieStatus').textContent = ''
+  }
   video.play().catch(() => { video.controls = true })
 }
 movie.onclose = () => {
+  storyRequest?.abort()
+  storyRequest = null
+  el('movieStatus').textContent = ''
   video.pause()
   if(resumePark && !reduced.matches) playPark()
 }
