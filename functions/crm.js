@@ -10,6 +10,21 @@ const visible='(owner_message IS NOT NULL OR father_message IS NOT NULL)'
 const date=seconds=>new Date(seconds*1000).toLocaleString('uk-UA',{
   timeZone:'Europe/Kyiv',dateStyle:'short',timeStyle:'short'
 })
+
+export async function notifyOwners(db,chats,id,text,send,actions=[]) {
+  const sent=await Promise.allSettled(chats.map(async ({slot,chat_id})=>{
+    const message=await send({
+      chat_id,text,protect_content:true,
+      reply_markup:{inline_keyboard:[[button('Відкрити заявку','card:'+id)],...actions]}
+    })
+    if (!message?.message_id) return false
+    const column=slot==='owner'?'owner_message':'father_message'
+    const result=await db.prepare('UPDATE crm_requests SET '+column+'=? WHERE id=?')
+      .bind(message.message_id,id).run()
+    return result.meta.changes===1
+  }))
+  return sent.some(r=>r.status==='fulfilled' && r.value)
+}
 export function menu() {
   return view('👑 Панель власника · Стійкий крок\nОберіть розділ.',[
     [button('🟢 Нові','list:new:0'),button('📞 Передзвонити','list:later:0')],
@@ -20,11 +35,12 @@ export function menu() {
 
 async function requests(db,filter,before) {
   const where={new:"stage='new'",later:"stage='later'",paid:'paid=1',all:'1'}[filter]
-  const {results}=await db.prepare(`SELECT id,stage,paid,created FROM crm_requests
+  const {results}=await db.prepare(`SELECT id,stage,paid,created,title FROM crm_requests
+    LEFT JOIN crm_packages ON request_id=id
     WHERE ${visible} AND ${where} AND id<? ORDER BY id DESC LIMIT 9`)
     .bind(before || Number.MAX_SAFE_INTEGER).all()
   const rows=results.slice(0,8).map(r=>[button(
-    '#'+r.id+' · '+date(r.created)+' · '+stages.get(r.stage)+(r.paid?' · 💳':''),'card:'+r.id)])
+    '#'+r.id+' · '+(r.title||date(r.created))+' · '+stages.get(r.stage)+(r.paid?' · 💳':''),'card:'+r.id)])
   if(results.length>8) rows.push([button('Далі →','list:'+filter+':'+results[7].id)])
   if(before) rows.push([button('До найновіших','list:'+filter+':0')])
   const title={new:'Нові',later:'Передзвонити',paid:'Оплачено',all:'Усі заявки'}[filter]
@@ -59,7 +75,7 @@ async function card(db,slot,id,action,revision) {
       .bind(payment?Number(action==='pay'):action,slot,id,revision).run()
     notice=result.meta.changes?'Збережено.':'Картку вже змінено. Перевірте актуальні дані.'
   }
-  const r=await db.prepare('SELECT * FROM crm_requests WHERE id=? AND '+visible).bind(id).first()
+  const r=await db.prepare('SELECT crm_requests.*,title,summary FROM crm_requests LEFT JOIN crm_packages ON request_id=id WHERE id=? AND '+visible).bind(id).first()
   if(!r) return view('Заявку не знайдено.',[[list,home]])
   const change=(title,value)=>button(title,'set:'+id+':'+r.revision+':'+value)
   const buttons=Array.from(stages,([key,title])=>key===r.stage
@@ -67,6 +83,7 @@ async function card(db,slot,id,action,revision) {
   const message=r[slot+'_message']
   const result=view([
     notice,'Заявка №'+id+' · '+date(r.created)+' (Київ)',
+    r.title && ('Пакет «'+r.title+'» · '+r.summary),
     'Стан · '+stages.get(r.stage),'Оплата · '+(r.paid?'✅ Оплачено':'Не позначено'),
     r.changed_by && ('Остання зміна · '+(r.changed_by===slot?'ви':'інший власник')),
     message?'Контакт у початковому повідомленні ↑':'Контакт отримав інший власник.'

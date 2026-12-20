@@ -1,3 +1,4 @@
+import {notifyOwners} from '../crm.js'
 const host = 'stiikyi-krok.pages.dev'
 const times = new Map([
   ['any','У будь-який час'], ['morning','Вранці'], ['day','Удень'], ['evening','Увечері']
@@ -72,17 +73,10 @@ export async function onRequest({request,env}) {
     const db=env.TELEGRAM_DB
     const {id}=await db.prepare('INSERT INTO crm_requests DEFAULT VALUES RETURNING id').first()
     const text = ['Заявка на зворотний дзвінок №'+id,contact.name,contact.number,contact.time].filter(Boolean).join('\n')
-    const sent = await Promise.allSettled(chats.map(async ({slot,chat_id})=>{
-      const response=await post('https://api.telegram.org/bot'+env.TELEGRAM_BOT_TOKEN.trim()+'/sendMessage',{
-        chat_id,text,protect_content:true,
-        reply_markup:{inline_keyboard:[[{text:'Відкрити заявку',callback_data:'card:'+id}]]}
-      })
-      if (!response.ok || !response.result?.message_id) return false
-      const column=slot==='owner'?'owner_message':'father_message'
-      await db.prepare('UPDATE crm_requests SET '+column+'=? WHERE id=?')
-        .bind(response.result.message_id,id).run()
-      return true
-    }))
-    return sent.some(r=>r.status==='fulfilled' && r.value) ? reply(200,{ok:true}) : reply(502)
+    const sent=await notifyOwners(db,chats,id,text,async body=>{
+      const response=await post('https://api.telegram.org/bot'+env.TELEGRAM_BOT_TOKEN.trim()+'/sendMessage',body)
+      return response.ok && response.result
+    })
+    return sent ? reply(200,{ok:true}) : reply(502)
   } catch { return reply(502) }
 }

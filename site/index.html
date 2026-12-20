@@ -13,6 +13,7 @@
 <body data-screen="home">
 <svg style="display:none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
 <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></symbol>
+<symbol id="plane" viewBox="0 0 24 24"><path d="M21 3 2 11l7 3 3 7 9-18ZM9 14 21 3"/></symbol>
 <symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></symbol>
 <symbol id="file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16q0 2 2 2h12q2 0 2-2V8zM14 2v6h6M8 12h8m-8 5h5"/></symbol>
 </svg>
@@ -52,7 +53,7 @@
 <section class="wrap" id="packages" aria-labelledby="packagesTitle" tabindex="-1">
   <div class="tag">Навчальний проєкт</div>
   <h2 id="packagesTitle">Пакети послуг</h2>
-  <p>Від першої розмови з фізичним терапевтом до місяця спільних занять. Усі консультації та ціни наведено для навчання.</p>
+  <p>Оберіть пакет, натисніть «Старт» у Telegram і підтвердьте заявку в боті. Усі консультації та ціни наведено для навчання.</p>
   <div class="packageGrid">
     <div class="package" data-package="consultation">
       <div class="packageArt" aria-hidden="true"><div class="art"></div></div>
@@ -62,7 +63,8 @@
         <p>Обговорити, де вам складно ходити, та перевірити рівновагу разом із фахівцем.</p>
         <div class="price">850&nbsp;грн</div>
         <small>Навчальний приклад</small>
-        <button type="button" aria-haspopup="dialog" aria-label="Деталі пакета «Перша зустріч»">Деталі пакета <svg aria-hidden="true"><use href="#arrow"/></svg></button>
+        <a class="primary packageLink" href="https://t.me/consultacii_med_bot?start=pkg_consultation" rel="noreferrer" aria-label="У Telegram · Перша зустріч">У Telegram <svg aria-hidden="true"><use href="#plane"/></svg></a>
+        <button type="button" aria-haspopup="dialog" aria-label="Деталі пакета «Перша зустріч»">Деталі пакета</button>
       </div>
       <ul hidden>
         <li>Розмова про щоденні маршрути, падіння й ситуації, у яких потрібна опора.</li>
@@ -78,7 +80,8 @@
         <p>Після консультації спробувати вправи на рівновагу й потренуватися ходити сходами.</p>
         <div class="price">2&nbsp;050&nbsp;грн</div>
         <small>Навчальний приклад</small>
-        <button type="button" aria-haspopup="dialog" aria-label="Деталі пакета «Рух і рівновага»">Деталі пакета <svg aria-hidden="true"><use href="#arrow"/></svg></button>
+        <a class="primary packageLink" href="https://t.me/consultacii_med_bot?start=pkg_practice" rel="noreferrer" aria-label="У Telegram · Рух і рівновага">У Telegram <svg aria-hidden="true"><use href="#plane"/></svg></a>
+        <button type="button" aria-haspopup="dialog" aria-label="Деталі пакета «Рух і рівновага»">Деталі пакета</button>
       </div>
       <ul hidden>
         <li>30 хв на розмову з фізичним терапевтом та оцінку ходи й рівноваги.</li>
@@ -94,7 +97,8 @@
         <p>Займатися з фізичним терапевтом щотижня й простежити, як змінюється хода.</p>
         <div class="price">5&nbsp;650&nbsp;грн</div>
         <small>Навчальний приклад</small>
-        <button type="button" aria-haspopup="dialog" aria-label="Деталі пакета «Місяць підтримки»">Деталі пакета <svg aria-hidden="true"><use href="#arrow"/></svg></button>
+        <a class="primary packageLink" href="https://t.me/consultacii_med_bot?start=pkg_month" rel="noreferrer" aria-label="У Telegram · Місяць підтримки">У Telegram <svg aria-hidden="true"><use href="#plane"/></svg></a>
+        <button type="button" aria-haspopup="dialog" aria-label="Деталі пакета «Місяць підтримки»">Деталі пакета</button>
       </div>
       <ul hidden>
         <li>Початкова консультація на 30 хв з оцінкою ходи й рівноваги.</li>
@@ -200,6 +204,7 @@
   <div id="packageSummary"></div>
   <ul id="packageServices"></ul>
   <p>Усі консультації та ціни наведено для навчання. Запис і оплата недоступні.</p>
+  <a id="packageTelegram" class="primary" rel="noreferrer">У Telegram <svg aria-hidden="true"><use href="#plane"/></svg></a>
 </dialog>
 <footer><div class="wrap"><a data-home href="index.html">Стійкий крок</a> &nbsp; / &nbsp; Навчальний проєкт AI Launch Sprint</div></footer>
 </body></html>

@@ -70,6 +70,7 @@ window.addEventListener('resize', closeMenu)
 const packageDialog = el('packageDialog')
 for (const card of document.querySelectorAll('#packages .package')) {
   card.querySelector('button').onclick = () => {
+    el('packageTelegram').href = card.querySelector('.packageLink').href
     el('packageTitle').textContent = card.querySelector('h3').textContent
     el('packageSummary').textContent = card.querySelector('.schedule').textContent +
       ' · ' + card.querySelector('.price').textContent

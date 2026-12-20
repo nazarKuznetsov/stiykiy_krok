@@ -22,3 +22,12 @@ CREATE TABLE IF NOT EXISTS crm_counts (
   hits INTEGER NOT NULL DEFAULT 1,
   PRIMARY KEY(day,event)
 );
+
+CREATE TABLE IF NOT EXISTS crm_packages (
+  request_id INTEGER PRIMARY KEY REFERENCES crm_requests(id),
+  event_key TEXT NOT NULL UNIQUE,
+  package_code TEXT NOT NULL,
+  title TEXT NOT NULL,
+  summary TEXT NOT NULL,
+  retry_at INTEGER NOT NULL
+);

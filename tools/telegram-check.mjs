@@ -9,9 +9,21 @@ const origin='https://stiikyi-krok.pages.dev'
 const db = new DatabaseSync(':memory:')
 db.exec(readFileSync(new URL('../tools/telegram.sql',import.meta.url),'utf8'))
 const env = {CALLBACK_ENABLED:'false', TELEGRAM_BOT_TOKEN:'test-only', TELEGRAM_DB:{
+  async batch(statements) {
+    db.exec('BEGIN')
+    try {
+      const results=statements.map(s=>({results:s.rows()}))
+      db.exec('COMMIT')
+      return results
+    } catch (e) {
+      db.exec('ROLLBACK')
+      throw e
+    }
+  },
   prepare(sql) {
     const stmt=db.prepare(sql)
     const bind=(...args)=>({
+      rows:()=>stmt.all(...args),
       first:async()=>stmt.get(...args),
       all:async()=>({results:stmt.all(...args)}),
       run:async()=>({meta:stmt.run(...args)})
@@ -164,3 +176,73 @@ const report=(await click(3,'stats:7')).text
 assert.match(report,/Відкриття сайту · 2/)
 assert.match(report,/Заявки за цей період · 2/)
 console.log('PASS owner/customer access, intake, shared cards, concurrent edits, payment, partial delivery and counters')
+
+env.CALLBACK_ENABLED='false'
+delivery=true
+const offers=[
+  ['consultation','Перша зустріч','850'],
+  ['practice','Рух і рівновага','2 050'],
+  ['month','Місяць підтримки','5 650']
+]
+const website=readFileSync(new URL('../site/index.html',import.meta.url),'utf8').replaceAll('&nbsp;',' ')
+const confirm=(id,data,message_id=901,date=1700000000,username='ExampleCustomer')=>update({callback_query:{
+  id:'confirm',from:{...user(id),username},message:{chat:chat(id),message_id,date},data
+}})
+const total=()=>db.prepare('SELECT count(*) n FROM crm_requests').get().n
+const before=total()
+for (const [i,[key,title,price]] of offers.entries()) {
+  const prompt=await (await start('pkg_'+key,4)).json()
+  assert.match(prompt.text,/Навчальний/)
+  assert(prompt.text.includes(title) && prompt.text.includes(price+' грн'))
+  const markup=website.split('data-package="'+key+'"')[1].split('</ul>')[0]
+  assert(markup.includes('https://t.me/consultacii_med_bot?start=pkg_'+key+'"'))
+  for (const selector of ['<h3>','class="price">','class="schedule">']){
+    assert(prompt.text.includes(markup.split(selector)[1].split('<')[0]))
+  }
+  const data=prompt.reply_markup.inline_keyboard[0][0].callback_data
+  assert.equal(total(),before+i)
+  const offset=messages.length
+  const response=await confirm(4,data,901+i)
+  assert.equal(response.method,'editMessageText')
+  assert.match(response.text,/передано/)
+  assert.equal(messages.length,offset+2)
+  for(const sent of messages.slice(offset)) {
+    assert(sent.text.includes(title) && sent.text.includes(price+' грн'))
+    assert(sent.text.includes('@ExampleCustomer'))
+    assert(sent.protect_content)
+  }
+  assert.equal(total(),before+i+1)
+  const number=total()
+  for(const id of owners) assert((await click(id,'card:'+number)).text.includes(title))
+  assert((await click(3,'list:new:0')).reply_markup.inline_keyboard[0][0].text.includes(title))
+  assert.match((await confirm(4,data,901+i)).text,/передано/)
+  assert.equal(messages.length,offset+2)
+  assert.equal(total(),number)
+}
+assert.doesNotMatch(JSON.stringify(db.prepare('SELECT * FROM crm_packages').all()),/ExampleCustomer/)
+assert.equal((await click(4,'card:4')).method,'answerCallbackQuery')
+assert.match((await menu(owners[0])).text,/Панель власника/)
+assert.match((await (await start('pkg_month',owners[0])).json()).text,/Місяць підтримки/)
+await start('pkg_invalid',4)
+await confirm(4,'pkg:unknown')
+assert.equal(total(),before+3)
+const choice=(await (await start('pkg_practice',5)).json()).reply_markup.inline_keyboard[0][0].callback_data
+await confirm(5,choice+'0')
+assert.equal(total(),before+3)
+delivery=false
+assert.match((await confirm(5,choice)).text,/Не вдалося/)
+const failedId=total()
+assert.match((await click(3,'card:'+failedId)).text,/не знайдено/)
+delivery=String(owners[0])
+assert.match((await confirm(5,choice)).text,/передано/)
+assert.equal(total(),failedId)
+assert.match((await click(3,'card:'+failedId)).text,/інший власник/)
+delivery=true
+const prev=messages.length
+await Promise.all([confirm(6,choice,902,1700000000,null),confirm(6,choice,903,1700000001,null)])
+assert.equal(total(),failedId+1)
+assert.equal(messages.length,prev+2)
+assert.equal(messages.at(-1).reply_markup.inline_keyboard[1][0].url,'tg://user?id=6')
+assert.match((await click(3,'stats:7')).text,/Заявки за цей період · 7/)
+assert.match((await click(3,'set:'+total()+':0:active')).text,/Рух і рівновага/)
+console.log('PASS 3 package links, explicit confirmation, duplicate delivery, CRM cards and owner access')

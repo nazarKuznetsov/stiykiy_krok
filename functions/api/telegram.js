@@ -1,4 +1,5 @@
 import {menu,ownerView} from '../crm.js'
+import {packagePrompt,confirmPackage} from '../packages.js'
 const origin = 'https://stiikyi-krok.pages.dev'
 const codePattern = /^[A-Za-z0-9_-]{43}$/
 const encoder = new TextEncoder()
@@ -57,6 +58,19 @@ async function handleUpdate(env,body) {
   if (message?.chat?.type!=='private' || !Number.isSafeInteger(id) || id<1 ||
       sender?.id!==id || sender.is_bot!==false) return reply(200)
   const send=content=>reply(200,{method:'sendMessage',chat_id:id,protect_content:true,...content})
+  // Both visitors and owners can follow a package link. CRM actions stay owner-only.
+  if (!query && message.text?.startsWith('/start pkg_')) {
+    return send(packagePrompt(message.text.slice('/start pkg_'.length)))
+  }
+  if (query && typeof query.data==='string' && query.data.startsWith('pkg:')) {
+    if (!Number.isSafeInteger(message.message_id) || !Number.isSafeInteger(message.date)) return reply(200)
+    await telegram(env.TELEGRAM_BOT_TOKEN,'answerCallbackQuery',{callback_query_id:query.id}).catch(()=>{})
+    // Repeated starts in the same 10-minute window share a request. Redelivery
+    // always uses the original message date, even after that window closes.
+    const event=await digest(['package',env.TELEGRAM_BOT_TOKEN,id,query.data,Math.floor(message.date/600)].join('/'))
+    const page=await confirmPackage(db,query,event,body=>telegram(env.TELEGRAM_BOT_TOKEN,'sendMessage',body))
+    return page ? reply(200,{method:'editMessageText',chat_id:id,message_id:message.message_id,...page}) : reply(200)
+  }
   const code=!query && message.text?.match(/^\/start ([A-Za-z0-9_-]{43})$/)?.[1]
   if (!code) {
     if (!query && !message.text) return reply(200)
