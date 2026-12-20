@@ -29,7 +29,10 @@ const {pathToFileURL}=require('node:url')
   const texts=new Set(),art=new Set()
   for(let n=0;n<8;n++){
    texts.add(await p.innerText('#purpose'))
-   art.add(await p.locator('#still').evaluate(e=>getComputedStyle(e).backgroundPosition))
+   const poster=await p.locator('#still').evaluate(e=>getComputedStyle(e).backgroundImage)
+   assert(poster.includes('/media/loops/'+(n+1)+'.jpg'),'Expected the matching still frame for question '+(n+1))
+   assert(await p.locator('#sceneClip').evaluate(v=>v.paused && !v.hasAttribute('src')))
+   art.add(poster)
    await snap('q'+n)
    await p.click(n%2?'#yes':'#no')
   }

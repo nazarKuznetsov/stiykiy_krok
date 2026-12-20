@@ -93,8 +93,7 @@ progress::-webkit-progress-value{background:var(--teal);border-radius:9px}
 .secondary{border:1.5px solid var(--teal);color:var(--teal)}
 .art{background-image:url(media/story/moments.jpg);background-size:306% 306%;aspect-ratio:1;border-radius:22px}
 #moment{position:relative;border-radius:22px}
-#still{overflow:hidden;border-radius:inherit}
-#still.poster{background-image:var(--poster);background-size:cover;background-color:var(--paper)}
+#still{overflow:hidden;border-radius:inherit;aspect-ratio:1;background:var(--paper) center/cover no-repeat}
 #sceneClip{display:block;width:100%;height:auto;aspect-ratio:1;background:var(--ink)}
 #toggleScene{position:absolute;right:12px;top:12px;width:46px;min-height:46px;padding:0;border:1px solid #ffffffac;background:#09272ce6;color:white}
 #toggleScene svg{width:20px;stroke-width:3}
