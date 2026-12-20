@@ -17,9 +17,6 @@ const blockingErrors = new Map([
   ['closed',unavailable],
   ['origin','Не вдалося підтвердити адресу сторінки. Відкрийте форму з сайту «Стійкий крок».'],
   ['captcha_config','Заявку не надіслано через налаштування hCaptcha на сайті. Спробуйте пізніше.'],
-  ['captcha_host','hCaptcha повернула інший домен. Заявку не надіслано.'],
-  ['captcha_host_unreported','hCaptcha тимчасово приховала домен сайту. Заявку не надіслано. Спробуйте пізніше.'],
-  ['captcha_host_missing','У відповіді hCaptcha немає домену сайту. Заявку не надіслано.'],
   ['captcha_network','Помилка мережевих налаштувань hCaptcha. Заявку не надіслано.']
 ])
 const fieldErrors = new Map([

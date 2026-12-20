@@ -31,9 +31,9 @@ globalThis.fetch = async (url, options) => {
   assert.equal(url,'https://api.telegram.org/bottest-only/sendMessage')
   return Response.json({result:{message_id:7},ok:delivered===true || delivered===calls.at(-1)[1].chat_id})
 }
-function invoke(body, env=bindings, source=origin) {
+function invoke(body, env=bindings, source=origin, site='same-origin') {
   const request = new Request(origin+'/api/callback',body ? {
-    method:'POST',headers:{origin:source,'content-type':'application/json'},body:JSON.stringify(body)
+    method:'POST',headers:{origin:source,'sec-fetch-site':site,'content-type':'application/json'},body:JSON.stringify(body)
   }:undefined)
   return onRequest({request,env})
 }
@@ -54,22 +54,19 @@ for(const patch of [{consent:false},{name:'name\nline'},{time:'bad'},{phone:'123
   assert.equal((await invoke({...data,...patch})).status,400)
 }
 assert.equal(calls.length,0)
-for(const patch of [{success:false},{hostname:'other.example'},{hostname:undefined}]){
-  verified={...captcha,...patch}
-  assert.equal((await invoke(data)).status,403)
+for(const site of ['same-site','cross-site','none']){
+  assert.equal((await invoke(data,bindings,origin,site)).status,403)
 }
-assert.equal(calls.length,3)
+assert.equal(calls.length,0)
 for(const [proof,reason] of [
-  [{success:true,hostname:'other.example'},'captcha_host'],
-  [{success:true,hostname:'not-provided'},'captcha_host_unreported'],
-  [{success:true},'captcha_host_missing'],
-  [{success:true,hostname:'pages.dev'},'captcha_host'],
+  [{success:false,hostname:'stiikyi-krok.pages.dev'},'captcha_unavailable'],
+  [{success:'true'},'captcha_unavailable'],
+  [{success:false,'error-codes':['invalid-input-response']},'captcha_invalid'],
   [{success:false,'error-codes':['invalid-input-secret']},'captcha_config'],
   [{success:false,'error-codes':['sitekey-secret-mismatch']},'captcha_config'],
   [{success:false,'error-codes':['missing-remoteip']},'captcha_network'],
   [{success:false,'error-codes':['expired-input-response']},'captcha_expired'],
   [{success:false,'error-codes':['already-seen-response']},'captcha_used'],
-  [{success:false,'error-codes':['invalid-input-response']},'captcha_invalid'],
   [{success:false,'error-codes':['unexpected']},'captcha_unavailable']
 ]){
   verified=proof
@@ -80,6 +77,11 @@ for(const [proof,reason] of [
 assert(calls.every(([url])=>url==='https://api.hcaptcha.com/siteverify'))
 assert.equal((await (await invoke(data,bindings,'null')).json()).reason,'origin')
 assert.equal((await (await invoke(data,{...bindings,CALLBACK_ENABLED:'false'})).json()).reason,'closed')
+// Domain allowlisting and the expected sitekey are enforced by hCaptcha.
+for(const proof of [{success:true},{success:true,hostname:'not-provided'},{success:true,hostname:'pages.dev'}]){
+  verified=proof
+  assert.equal((await invoke(data)).status,200)
+}
 verified=captcha
 assert.equal((await invoke(data)).status,200)
 assert.deepEqual(calls.slice(-2).map(c=>c[1].chat_id),['1','2'])

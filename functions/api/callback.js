@@ -1,5 +1,5 @@
 import {notifyOwners} from '../crm.js'
-const host = 'stiikyi-krok.pages.dev'
+const origin = 'https://stiikyi-krok.pages.dev'
 // Bound the entire request, including the variable-length hCaptcha response.
 const maxBytes = 16 * 1024
 const times = new Map([
@@ -12,12 +12,9 @@ const reject = (status,reason) => reply(status,{ok:false,reason})
 
 // Expose only fixed categories, never the upstream payload or the user's token.
 function captchaFailure(proof) {
-  if (proof?.success===true) {
-    if (proof.hostname===host) return null
-    if (proof.hostname==='not-provided') return reject(403,'captcha_host_unreported')
-    if (!proof.hostname) return reject(403,'captcha_host_missing')
-    return reject(403,'captcha_host')
-  }
+  // The key's domain allowlist is applied before token issuance. Siteverify
+  // checks that same key below. Its browser-reported hostname is telemetry.
+  if (proof?.success===true) return null
   const codes = new Set(Array.isArray(proof?.['error-codes']) ? proof['error-codes'] : [])
   if (['sitekey-secret-mismatch','invalid-input-secret','missing-input-secret','not-using-dummy-passcode'].some(c=>codes.has(c))) {
     return reject(503,'captcha_config')
@@ -57,7 +54,7 @@ async function post(url,body) {
 
 // The existing Pages secrets contain hCaptcha keys under their original names.
 async function recipients(request,env) {
-  if (env.CALLBACK_ENABLED!=='true' || new URL(request.url).hostname!==host ||
+  if (env.CALLBACK_ENABLED!=='true' || new URL(request.url).origin!==origin ||
       !env.TELEGRAM_DB || ![env.TURNSTILE_SITE_KEY,env.TURNSTILE_SECRET_KEY,env.TELEGRAM_BOT_TOKEN]
         .every(v=>typeof v==='string' && v.trim())) return []
   try {
@@ -77,7 +74,8 @@ export async function onRequest({request,env}) {
   if (request.method==='GET') return reply(200,enabled ? {enabled,siteKey:env.TURNSTILE_SITE_KEY.trim()} : {enabled:false})
   if (request.method!=='POST') return reply(405)
   if (!enabled) return reject(403,'closed')
-  if (request.headers.get('Origin')!=='https://'+host) return reject(403,'origin')
+  const site = request.headers.get('Sec-Fetch-Site')
+  if (request.headers.get('Origin')!==origin || (site!==null && site!=='same-origin')) return reject(403,'origin')
   if (request.headers.get('Content-Type')?.split(';')[0]!=='application/json') return reply(415)
   const size = Number(request.headers.get('Content-Length'))
   if (size>maxBytes) return reply(413)
