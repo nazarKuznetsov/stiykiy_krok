@@ -59,11 +59,12 @@ const assert=require('node:assert/strict')
     render(id,options){
       const box=document.getElementById(id)
       box.innerHTML='<button type="button">Test</button>'
-      box.onclick=()=>{this.value='x'.repeat(3500);options.callback(this.value)}
+      box.onclick=()=>options.callback('x'.repeat(3500))
+      window.expire=options['expired-callback']
       return 0
     },
-    getResponse(){return this.value},
-    reset(){this.value=''}
+    getResponse(){return ''},
+    reset(){}
    }
    window.renderCallbackCaptcha()
   `})
@@ -72,7 +73,8 @@ const assert=require('node:assert/strict')
    if(req.method()==='GET')return r.fulfill({json:{enabled:true,siteKey:'test'}})
    attempts.push({origin:req.headers().origin,length:req.postDataJSON().token.length})
    if(attempts.length===1)return r.fulfill({status:400,json:{ok:false,field:'phone'}})
-   if(attempts.length===2)return r.fulfill({status:403,json:{ok:false}})
+   if(attempts.length===2)return r.fulfill({status:403,json:{ok:false,reason:'captcha_expired'}})
+   if(attempts.length===3)return r.fulfill({status:503,json:{ok:false,reason:'captcha_config'}})
    return r.fulfill({json:{ok:true}})
   }
   if(!['/callback.html','/callback.js','/callback.css','/style.css'].includes(url.pathname))return r.abort()
@@ -85,19 +87,31 @@ const assert=require('node:assert/strict')
  await form.check('[name=consent]')
  assert(await submit.isDisabled())
  await form.click('#captcha button')
+ await form.evaluate(()=>window.expire())
+ assert(await submit.isDisabled())
+ await form.click('#captcha button')
  await submit.click()
  await form.waitForSelector('[name=phone][aria-invalid=true]',{timeout:3000})
  assert(await submit.isEnabled())
  await phone.fill('+380 50 000 00 00')
  assert.equal(await form.innerText('#error'),'')
  await submit.click()
- await form.getByRole('alert').filter({hasText:'hCaptcha'}).waitFor({timeout:3000})
+ await form.getByRole('alert').filter({hasText:'Час дії'}).waitFor({timeout:3000})
  assert(await submit.isDisabled())
+ await form.click('#captcha button')
+ await submit.click()
+ await form.getByRole('alert').filter({hasText:'налаштування'}).waitFor({timeout:3000})
+ assert.doesNotMatch(await form.innerText('#error'),/Повторіть/)
+ assert(await submit.isDisabled())
+ assert.equal(await phone.inputValue(),'+380 50 000 00 00')
+ await form.reload()
+ await phone.fill('+380 50 000 00 00')
+ await form.check('[name=consent]')
  await form.click('#captcha button')
  await submit.click()
  await form.locator('#callback').waitFor({state:'hidden',timeout:3000})
  assert.match(await form.innerText('#feedback'),/надіслано/)
- assert.deepEqual(attempts,Array(3).fill({origin,length:3500}))
+ assert.deepEqual(attempts,Array(4).fill({origin,length:3500}))
  assert.deepEqual(errors,[])
  console.log('PASS isolated callback form, correction, hCaptcha retry and success')
  }finally{await browser.close()}

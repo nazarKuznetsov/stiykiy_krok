@@ -8,6 +8,21 @@ const times = new Map([
 const reply = (status, data={ok:false}) => Response.json(data, {
   status, headers:{'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}
 })
+const reject = (status,reason) => reply(status,{ok:false,reason})
+
+// Expose only fixed categories, never the upstream payload or the user's token.
+function captchaFailure(proof) {
+  if (proof?.success===true) return proof.hostname===host ? null : reject(403,'captcha_host')
+  const codes = new Set(Array.isArray(proof?.['error-codes']) ? proof['error-codes'] : [])
+  if (['sitekey-secret-mismatch','invalid-input-secret','missing-input-secret','not-using-dummy-passcode'].some(c=>codes.has(c))) {
+    return reject(503,'captcha_config')
+  }
+  if (codes.has('missing-remoteip') || codes.has('invalid-remoteip')) return reject(503,'captcha_network')
+  if (codes.has('expired-input-response')) return reject(403,'captcha_expired')
+  if (codes.has('already-seen-response')) return reject(403,'captcha_used')
+  if (codes.has('invalid-input-response') || codes.has('missing-input-response')) return reject(403,'captcha_invalid')
+  return reject(403,'captcha_unavailable')
+}
 
 function validContact(body) {
   if (!body || typeof body !== 'object' ||
@@ -56,7 +71,8 @@ export async function onRequest({request,env}) {
   const enabled=chats.length===2
   if (request.method==='GET') return reply(200,enabled ? {enabled,siteKey:env.TURNSTILE_SITE_KEY.trim()} : {enabled:false})
   if (request.method!=='POST') return reply(405)
-  if (!enabled || request.headers.get('Origin')!=='https://'+host) return reply(403)
+  if (!enabled) return reject(403,'closed')
+  if (request.headers.get('Origin')!=='https://'+host) return reject(403,'origin')
   if (request.headers.get('Content-Type')?.split(';')[0]!=='application/json') return reply(415)
   const size = Number(request.headers.get('Content-Length'))
   if (size>maxBytes) return reply(413)
@@ -72,7 +88,10 @@ export async function onRequest({request,env}) {
     const proof = await post('https://api.hcaptcha.com/siteverify',new URLSearchParams({
       secret:env.TURNSTILE_SECRET_KEY.trim(),sitekey:env.TURNSTILE_SITE_KEY.trim(),response:contact.token
     }))
-    if (proof.success!==true || proof.hostname!==host) return reply(403)
+    const failure = captchaFailure(proof)
+    if (failure) return failure
+  } catch { return reject(502,'captcha_unavailable') }
+  try {
     const db=env.TELEGRAM_DB
     const {id}=await db.prepare('INSERT INTO crm_requests DEFAULT VALUES RETURNING id').first()
     const text = ['Заявка на зворотний дзвінок №'+id,contact.name,contact.number,contact.time].filter(Boolean).join('\n')

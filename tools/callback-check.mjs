@@ -59,6 +59,25 @@ for(const patch of [{success:false},{hostname:'other.example'},{hostname:undefin
   assert.equal((await invoke(data)).status,403)
 }
 assert.equal(calls.length,3)
+for(const [proof,reason] of [
+  [{success:true,hostname:'other.example'},'captcha_host'],
+  [{success:true,hostname:'not-provided'},'captcha_host'],
+  [{success:false,'error-codes':['invalid-input-secret']},'captcha_config'],
+  [{success:false,'error-codes':['sitekey-secret-mismatch']},'captcha_config'],
+  [{success:false,'error-codes':['missing-remoteip']},'captcha_network'],
+  [{success:false,'error-codes':['expired-input-response']},'captcha_expired'],
+  [{success:false,'error-codes':['already-seen-response']},'captcha_used'],
+  [{success:false,'error-codes':['invalid-input-response']},'captcha_invalid'],
+  [{success:false,'error-codes':['unexpected']},'captcha_unavailable']
+]){
+  verified=proof
+  const res=await invoke(data)
+  assert.equal(res.ok,false)
+  assert.deepEqual(await res.json(),{ok:false,reason})
+}
+assert(calls.every(([url])=>url==='https://api.hcaptcha.com/siteverify'))
+assert.equal((await (await invoke(data,bindings,'null')).json()).reason,'origin')
+assert.equal((await (await invoke(data,{...bindings,CALLBACK_ENABLED:'false'})).json()).reason,'closed')
 verified=captcha
 assert.equal((await invoke(data)).status,200)
 assert.deepEqual(calls.slice(-2).map(c=>c[1].chat_id),['1','2'])
