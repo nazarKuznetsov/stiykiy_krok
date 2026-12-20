@@ -297,7 +297,7 @@ if (location.protocol === 'file:') {
   script.src = 'offline.js'
   document.head.append(script)
 } else {
-  document.querySelector('track').src = 'media/krok.vtt'
+  document.querySelector('track').src = 'media/krok.vtt?v=330a7c53'
 }
 
 const movie = el('movie')
