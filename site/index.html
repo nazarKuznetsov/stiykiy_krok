@@ -29,7 +29,7 @@
 <section id="home">
 <div class="stage">
 <div class="scene">
-<video id="park" muted loop playsinline preload="none" poster="media/story/cover.jpg" src="media/story/park.mp4" aria-label="Олена йде парком, зупиняється перед сходами й береться за поручень."></video>
+<video id="park" muted loop playsinline preload="none" poster="media/story/cover.jpg" src="media/story/park.mp4" aria-label="Олена зупиняється перед сходами на набережній Києва, береться за поручень і піднімається сходами."></video>
 <button id="motion" aria-label="Відтворити анімацію" hidden>
 <svg viewBox="0 0 24 24"><path id="motionIcon" d="M8 5v14m8-14v14"/></svg></button>
 </div>
@@ -37,11 +37,15 @@
 <div class="intro">
 <div class="tag">Для людей від 50 років</div>
 <h1 tabindex="-1">Що заважає вам<br><em>іти впевнено?</em></h1>
-<p>Щоранку Олена ходила по хліб через парк. Тепер іде в обхід. А що змінилося у ваших прогулянках? Дайте відповідь на вісім запитань і збережіть пам’ятку для лікаря.</p>
+<p>Раніше Олена проходила ці сходи, не замислюючись. Тепер шукає очима поручень. А що змінилося у вас? Дайте відповідь на 8 запитань і збережіть пам’ятку для лікаря.</p>
 <div class="controls">
 <button id="start" class="primary">Почати опитування <svg><use href="#arrow"/></svg></button>
 <button id="watch" aria-haspopup="dialog"><span class="play"><svg viewBox="0 0 24 24"><path d="M7 5q0-2 2-1l12 7q1.5 1 0 2L9 20q-2 1-2-1z" fill="currentColor" stroke="none"/></svg></span><span>Історія Олени<small>Зі звуком · 26 с</small></span></button>
 </div>
+<button type="button" id="practiceDetails" aria-haspopup="dialog">
+  <span>Важко на сходах? <strong>Заняття з фізичним терапевтом</strong></span>
+  <svg aria-hidden="true"><use href="#arrow"/></svg>
+</button>
 <noscript>Для опитування потрібен JavaScript. <a href="pamiatka.pdf" download>Завантажити пам’ятку</a></noscript>
 </div></div>
 </div>
@@ -53,23 +57,23 @@
 <section class="wrap" id="packages" aria-labelledby="packagesTitle" tabindex="-1">
   <div class="tag">Навчальний проєкт</div>
   <h2 id="packagesTitle">Пакети послуг</h2>
-  <p>Оберіть пакет, натисніть «Старт» у Telegram і підтвердьте заявку в боті. Усі консультації та ціни наведено для навчання.</p>
+  <p>Від першої розмови до чотирьох тижнів практики з фізичним терапевтом. Оберіть, скільки підтримки вам потрібно. Консультації та ціни наведено для навчання.</p>
   <div class="packageGrid">
     <div class="package" data-package="consultation">
       <div class="packageArt" aria-hidden="true"><div class="art"></div></div>
       <div class="packageBody">
         <div class="schedule">1 зустріч · 30 хв</div>
         <h3>Перша зустріч</h3>
-        <p>Обговорити, де вам складно ходити, та перевірити рівновагу разом із фахівцем.</p>
+        <p>Змінили звичний маршрут через страх упасти? Розберіть складні моменти й підготуйте запитання до лікаря.</p>
         <div class="price">850&nbsp;грн</div>
         <small>Навчальний приклад</small>
-        <a class="primary packageLink" href="https://t.me/consultacii_med_bot?start=pkg_consultation" rel="noreferrer" aria-label="У Telegram · Перша зустріч">У Telegram <svg aria-hidden="true"><use href="#plane"/></svg></a>
+        <a class="primary packageLink" href="https://t.me/consultacii_med_bot?start=pkg_consultation" rel="noreferrer" aria-label="Заявка на запис у Telegram · Перша зустріч">Заявка на запис <svg aria-hidden="true"><use href="#plane"/></svg></a>
         <button type="button" aria-haspopup="dialog" aria-label="Деталі пакета «Перша зустріч»">Деталі пакета</button>
       </div>
       <ul hidden>
-        <li>Розмова про щоденні маршрути, падіння й ситуації, у яких потрібна опора.</li>
-        <li>Оцінка ходи та рівноваги фізичним терапевтом.</li>
-        <li>Підсумок зустрічі й перелік питань до сімейного лікаря.</li>
+        <li><strong>Ваш звичний день</strong>Згадаємо конкретний випадок, коли довелося шукати опору. Де це сталося? Що ви відчули?</li>
+        <li><strong>Оцінка ходи й рівноваги</strong>Фізичний терапевт подивиться, як ви починаєте рух і повертаєте, та пояснить свої спостереження.</li>
+        <li><strong>Запитання до лікаря</strong>Підсумуємо зустріч і складемо короткий список запитань, який можна взяти на прийом.</li>
       </ul>
     </div>
     <div class="package" data-package="practice">
@@ -77,16 +81,16 @@
       <div class="packageBody">
         <div class="schedule">2 зустрічі · 30 і 60 хв</div>
         <h3>Рух і рівновага</h3>
-        <p>Після консультації спробувати вправи на рівновагу й потренуватися ходити сходами.</p>
+        <p>Важко повертати чи спускатися сходами? Спробуйте ці рухи разом із фахівцем і доберіть вправи для себе.</p>
         <div class="price">2&nbsp;050&nbsp;грн</div>
         <small>Навчальний приклад</small>
-        <a class="primary packageLink" href="https://t.me/consultacii_med_bot?start=pkg_practice" rel="noreferrer" aria-label="У Telegram · Рух і рівновага">У Telegram <svg aria-hidden="true"><use href="#plane"/></svg></a>
+        <a class="primary packageLink" href="https://t.me/consultacii_med_bot?start=pkg_practice" rel="noreferrer" aria-label="Заявка на запис у Telegram · Рух і рівновага">Заявка на запис <svg aria-hidden="true"><use href="#plane"/></svg></a>
         <button type="button" aria-haspopup="dialog" aria-label="Деталі пакета «Рух і рівновага»">Деталі пакета</button>
       </div>
       <ul hidden>
-        <li>30 хв на розмову з фізичним терапевтом та оцінку ходи й рівноваги.</li>
-        <li>60 хв на індивідуальне заняття з добором вправ, практикою поворотів і ходьби сходами.</li>
-        <li>Розбір техніки виконання вправ разом із фахівцем.</li>
+        <li><strong>Оберемо один рух · 30 хв</strong>Після оцінки ходи й рівноваги визначимо, що хочете відпрацювати. Наприклад, поворот на сходовому майданчику.</li>
+        <li><strong>Попрактикуємося разом · 60 хв</strong>На другій зустрічі фізичний терапевт добере вправи на рівновагу й покаже, як виконувати повороти та крокувати сходами.</li>
+        <li><strong>Розберемо техніку</strong>Ви повторите рух у своєму темпі й отримаєте підказки фахівця саме для тієї частини, яка дається найважче.</li>
       </ul>
     </div>
     <div class="package" data-package="month">
@@ -94,16 +98,16 @@
       <div class="packageBody">
         <div class="schedule">5 зустрічей · 4 тижні</div>
         <h3>Місяць підтримки</h3>
-        <p>Займатися з фізичним терапевтом щотижня й простежити, як змінюється хода.</p>
+        <p>Повертаєтеся до прогулянок? Щотижня працюйте над власною метою і порівняйте, що змінилося за місяць.</p>
         <div class="price">5&nbsp;650&nbsp;грн</div>
         <small>Навчальний приклад</small>
-        <a class="primary packageLink" href="https://t.me/consultacii_med_bot?start=pkg_month" rel="noreferrer" aria-label="У Telegram · Місяць підтримки">У Telegram <svg aria-hidden="true"><use href="#plane"/></svg></a>
+        <a class="primary packageLink" href="https://t.me/consultacii_med_bot?start=pkg_month" rel="noreferrer" aria-label="Заявка на запис у Telegram · Місяць підтримки">Заявка на запис <svg aria-hidden="true"><use href="#plane"/></svg></a>
         <button type="button" aria-haspopup="dialog" aria-label="Деталі пакета «Місяць підтримки»">Деталі пакета</button>
       </div>
       <ul hidden>
-        <li>Початкова консультація на 30 хв з оцінкою ходи й рівноваги.</li>
-        <li>Чотири індивідуальні заняття по 60 хв, одне щотижня. Практика ходьби й корекція вправ.</li>
-        <li>Повторна оцінка рівноваги та обговорення змін на останньому занятті.</li>
+        <li><strong>Ваша мета · 30 хв</strong>Оцінимо ходу й рівновагу. Виберемо орієнтир на місяць, наприклад прогулянку до улюбленої кав’ярні.</li>
+        <li><strong>Чотири заняття по 60 хв</strong>Раз на тиждень практикуватимемо ходьбу з фізичним терапевтом. Обговоримо, що вдалося між зустрічами, і скоригуємо вправи.</li>
+        <li><strong>Підсумок на четвертому занятті</strong>Ще раз оцінимо рівновагу й порівняємо з першою зустріччю. Ви побачите, що вже дається легше, а що варто ще попрактикувати.</li>
       </ul>
     </div>
   </div>
@@ -199,12 +203,31 @@
 <video controls playsinline preload="none" poster="media/story/cover.jpg" aria-label="Олена розповідає про свій маршрут через парк" src="media/krok.mp4"><track kind="captions" srclang="uk" label="Українська"></video></dialog>
 <dialog id="packageDialog" aria-labelledby="packageTitle">
   <form method="dialog"><button aria-label="Закрити деталі" autofocus>×</button></form>
-  <div class="tag">Навчальний проєкт</div>
-  <h2 id="packageTitle"></h2>
-  <div id="packageSummary"></div>
-  <ul id="packageServices"></ul>
-  <p>Усі консультації та ціни наведено для навчання. Запис і оплата недоступні.</p>
-  <a id="packageTelegram" class="primary" rel="noreferrer">У Telegram <svg aria-hidden="true"><use href="#plane"/></svg></a>
+  <div class="packageContent" tabindex="0" role="region" aria-label="Зміст пакета">
+    <div class="packageHeading">
+      <div class="packageArt" aria-hidden="true"><div class="art"></div></div>
+      <div>
+        <div class="tag">Навчальний проєкт</div>
+        <h2 id="packageTitle"></h2>
+        <div id="packageSummary"></div>
+      </div>
+    </div>
+    <p id="packageBenefit"></p>
+    <h3>Що входить у пакет</h3>
+    <ul id="packageServices"></ul>
+    <p class="packageTerms">У Telegram натисніть «Старт», потім «Надіслати заявку». Команда отримає назву пакета й посилання на ваш профіль для зв’язку.</p>
+  </div>
+  <div class="packageAction">
+    <a id="packageTelegram" class="primary" rel="noreferrer">Залишити заявку в Telegram <svg aria-hidden="true"><use href="#plane"/></svg></a>
+    <small>Навчальний приклад. Без бронювання часу й оплати.</small>
+  </div>
 </dialog>
-<footer><div class="wrap"><a data-home href="index.html">Стійкий крок</a> &nbsp; / &nbsp; Навчальний проєкт AI Launch Sprint</div></footer>
+<footer><div class="wrap">
+  <div><a data-home href="index.html">Стійкий крок</a> &nbsp; / &nbsp; Навчальний проєкт AI Launch Sprint</div>
+  <nav aria-label="Документи проєкту, відкриються в новій вкладці">
+    <a href="legal.html#terms" target="_blank" rel="noopener noreferrer">Умови користування</a>
+    <a href="legal.html#privacy" target="_blank" rel="noopener noreferrer">Конфіденційність</a>
+    <a href="legal.html#cookies" target="_blank" rel="noopener noreferrer">Файли cookie</a>
+  </nav>
+</div></footer>
 </body></html>

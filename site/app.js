@@ -12,11 +12,11 @@ const scenes = [
   ['Падіння', 'Згадайте й випадки, коли ви одразу підвелися і пішли далі. На прийомі можна розповісти, що сталося перед падінням.', 'Олена послизнулася на доріжці й під час падіння сперлася на долоню.'],
   ['Рівновага', 'Подумайте про звичний маршрут. Чи є відрізок, де вам хочеться спертися на щось або взяти когось під руку?', 'Олена хитається під час кроку й береться за поручень.'],
   ['Страх упасти', 'Йдеться саме про те, як часто ви виходите. Якщо ви змінили маршрут, але гуляєте так само часто, оберіть «Ні».', 'Олена вагається на порозі й відступає від відчинених дверей.'],
-  ['Біль під час руху', 'Згадайте, чи доводилося вам через біль зупинятися, сідати на лавку або повертатися раніше.', 'Олена присіла на лавку й тримається за коліно.'],
+  ['Біль під час руху', 'Згадайте, чи доводилося вам через біль зупинятися, сідати на лавку або повертатися раніше.', 'Олена сидить на лавці, пробує випрямити ногу й притримує коліно.'],
   ['Розмова про ліки', 'Можливо, у вас є запитання про самопочуття після прийому ліків. Назви препаратів тут вказувати не потрібно.', 'Олена розглядає упаковку ліків і показує на одну з таблеток.'],
   ['Запаморочення', 'Згадайте перші секунди після того, як ви підводитеся з ліжка або крісла. Чи паморочиться голова хоча б ненадовго?', 'Олена підводиться з крісла, хитається й торкається чола.'],
   ['Звичний шлях удома', 'Подумки пройдіть від ліжка до кухні. Де ви дивитеся під ноги особливо уважно? Можливо, біля порога чи краю килима.', 'Носок кросівка зачіпає загнутий край килима.'],
-  ['Видимість перешкод', 'Згадайте сходи, коли надворі сутеніє. Чи легко вам побачити, де закінчується одна сходинка й починається наступна?', 'У сутінках Олена придивляється до сходів і обережно простягає ногу.']
+  ['Видимість перешкод', 'Згадайте сходи, коли надворі сутеніє. Чи легко вам побачити, де закінчується одна сходинка й починається наступна?', 'У сутінках Олена придивляється до краю сходів, береться за поручень і намацує нижчу сходинку.']
 ]
 const phrases = [
   'За останній рік у мене було падіння.',
@@ -69,15 +69,24 @@ window.addEventListener('resize', closeMenu)
 
 const packageDialog = el('packageDialog')
 for (const card of document.querySelectorAll('#packages .package')) {
-  card.querySelector('button').onclick = () => {
+  function showDetails() {
+    packageDialog.dataset.package = card.dataset.package
+    el('packageBenefit').textContent = card.querySelector('p').textContent
     el('packageTelegram').href = card.querySelector('.packageLink').href
     el('packageTitle').textContent = card.querySelector('h3').textContent
     el('packageSummary').textContent = card.querySelector('.schedule').textContent +
       ' · ' + card.querySelector('.price').textContent
     el('packageServices').replaceChildren(...Array.from(card.querySelectorAll('li'), item => item.cloneNode(true)))
+    resumePark = !park.paused
+    park.pause()
     packageDialog.showModal()
-    packageDialog.scrollTop = 0
+    packageDialog.querySelector('.packageContent').scrollTop = 0
   }
+  card.querySelector('button').onclick = showDetails
+  if (card.dataset.package === 'practice') el('practiceDetails').onclick = showDetails
+}
+packageDialog.onclose = () => {
+  if (resumePark && !reduced.matches && !el('home').hidden) playPark()
 }
 
 function show(id) {
