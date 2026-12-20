@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Стійкий крок — опитування про ходьбу й падіння</title>
+<meta name="description" content="Вісім запитань про ходьбу й падіння для людей від 50 років. Збережіть пам’ятку для розмови з лікарем.">
+<link rel="icon" href="media/story/mark.svg">
+<link rel="stylesheet" href="style.css">
+<script defer src="app.js"></script>
+
+</head>
+<body data-screen="home">
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></symbol>
+<symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></symbol>
+<symbol id="file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16q0 2 2 2h12q2 0 2-2V8zM14 2v6h6M8 12h8m-8 5h5"/></symbol>
+</svg>
+<header><div class="wrap bar">
+<a class="brand" data-home href="index.html" aria-label="Стійкий крок — на головну"><img alt="" src="media/story/mark.svg" width="50" height="50">Стійкий крок</a>
+<button id="menuToggle" type="button" aria-controls="links" aria-expanded="false" aria-label="Меню">
+  <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 5h18M3 12h18M3 19h18"/><path d="m5 5 14 14M19 5 5 19"/></svg>
+</button>
+<nav id="links" aria-label="Головне меню"><a href="#how">Як це працює</a><a href="#packages">Пакети</a><a href="#about">Про опитування</a><a href="#faq">Часті запитання</a></nav>
+<button id="size" aria-pressed="false" aria-label="Збільшити текст"><b>Аа</b> <span id="sizeLabel">Збільшити текст</span></button>
+</div></header>
+<main>
+<section id="home">
+<div class="stage">
+<div class="scene">
+<video id="park" muted loop playsinline preload="none" poster="media/story/cover.jpg" src="media/story/park.mp4" aria-label="Олена йде парком, зупиняється перед сходами й береться за поручень."></video>
+<button id="motion" aria-label="Відтворити анімацію" hidden>
+<svg viewBox="0 0 24 24"><path id="motionIcon" d="M8 5v14m8-14v14"/></svg></button>
+</div>
+<div class="wrap hero">
+<div class="intro">
+<div class="tag">Для людей від 50 років</div>
+<h1 tabindex="-1">Що заважає вам<br><em>іти впевнено?</em></h1>
+<p>Щоранку Олена ходила по хліб через парк. Тепер іде в обхід. А що змінилося у ваших прогулянках? Дайте відповідь на вісім запитань і збережіть пам’ятку для лікаря.</p>
+<div class="controls">
+<button id="start" class="primary">Почати опитування <svg><use href="#arrow"/></svg></button>
+<button id="watch" aria-haspopup="dialog"><span class="play"><svg viewBox="0 0 24 24"><path d="M7 5q0-2 2-1l12 7q1.5 1 0 2L9 20q-2 1-2-1z" fill="currentColor" stroke="none"/></svg></span><span>Історія Олени<small>Зі звуком · 26 с</small></span></button>
+</div>
+<noscript>Для опитування потрібен JavaScript. <a href="pamiatka.pdf" download>Завантажити пам’ятку</a></noscript>
+</div></div>
+</div>
+<section id="how" class="wrap steps" aria-label="Як це працює">
+<article><span class="icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M12 6v6l4 2"/></svg></span><div><h3>2 хвилини</h3><p>Орієнтовний час</p></div></article>
+<article><span class="icon"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="18" rx="3"/><rect x="8" y="2" width="8" height="5" rx="2" fill="#eefaff"/><path d="m8 14 3 3 5-6"/></svg></span><div><h3>8 запитань</h3><p>Відповідайте «Так» або «Ні»</p></div></article>
+<article><span class="icon"><svg><use href="#file"/></svg></span><div><h3>Пам’ятка у PDF</h3><p>З відповідями й місцем для нотаток</p></div></article>
+</section>
+<section class="wrap" id="packages" aria-labelledby="packagesTitle" tabindex="-1">
+  <div class="tag">Навчальний проєкт</div>
+  <h2 id="packagesTitle">Пакети послуг</h2>
+  <p>Від першої розмови з фізичним терапевтом до місяця спільних занять. Усі консультації та ціни наведено для навчання.</p>
+  <div class="packageGrid">
+    <div class="package" data-package="consultation">
+      <div class="packageArt" aria-hidden="true"><div class="art"></div></div>
+      <div class="packageBody">
+        <div class="schedule">1 зустріч · 30 хв</div>
+        <h3>Перша зустріч</h3>
+        <p>Обговорити, де вам складно ходити, та перевірити рівновагу разом із фахівцем.</p>
+        <div class="price">850&nbsp;грн</div>
+        <small>Навчальний приклад</small>
+        <button type="button" aria-haspopup="dialog" aria-label="Деталі пакета «Перша зустріч»">Деталі пакета <svg aria-hidden="true"><use href="#arrow"/></svg></button>
+      </div>
+      <ul hidden>
+        <li>Розмова про щоденні маршрути, падіння й ситуації, у яких потрібна опора.</li>
+        <li>Оцінка ходи та рівноваги фізичним терапевтом.</li>
+        <li>Підсумок зустрічі й перелік питань до сімейного лікаря.</li>
+      </ul>
+    </div>
+    <div class="package" data-package="practice">
+      <div class="packageArt" aria-hidden="true"><div class="art"></div></div>
+      <div class="packageBody">
+        <div class="schedule">2 зустрічі · 30 і 60 хв</div>
+        <h3>Рух і рівновага</h3>
+        <p>Після консультації спробувати вправи на рівновагу й потренуватися ходити сходами.</p>
+        <div class="price">2&nbsp;050&nbsp;грн</div>
+        <small>Навчальний приклад</small>
+        <button type="button" aria-haspopup="dialog" aria-label="Деталі пакета «Рух і рівновага»">Деталі пакета <svg aria-hidden="true"><use href="#arrow"/></svg></button>
+      </div>
+      <ul hidden>
+        <li>30 хв на розмову з фізичним терапевтом та оцінку ходи й рівноваги.</li>
+        <li>60 хв на індивідуальне заняття з добором вправ, практикою поворотів і ходьби сходами.</li>
+        <li>Розбір техніки виконання вправ разом із фахівцем.</li>
+      </ul>
+    </div>
+    <div class="package" data-package="month">
+      <div class="packageArt" aria-hidden="true"><div class="art"></div></div>
+      <div class="packageBody">
+        <div class="schedule">5 зустрічей · 4 тижні</div>
+        <h3>Місяць підтримки</h3>
+        <p>Займатися з фізичним терапевтом щотижня й простежити, як змінюється хода.</p>
+        <div class="price">5&nbsp;650&nbsp;грн</div>
+        <small>Навчальний приклад</small>
+        <button type="button" aria-haspopup="dialog" aria-label="Деталі пакета «Місяць підтримки»">Деталі пакета <svg aria-hidden="true"><use href="#arrow"/></svg></button>
+      </div>
+      <ul hidden>
+        <li>Початкова консультація на 30 хв з оцінкою ходи й рівноваги.</li>
+        <li>Чотири індивідуальні заняття по 60 хв, одне щотижня. Практика ходьби й корекція вправ.</li>
+        <li>Повторна оцінка рівноваги та обговорення змін на останньому занятті.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+<section class="wrap info" id="about">
+<div class="copy"><h2>Про опитування</h2>
+<p>Згадайте, як ви почуваєтеся на прогулянці, на сходах чи вдома. За вашими відповідями ми підкажемо, з чого почати розмову з лікарем. Ви зможете взяти на прийом PDF з усіма відповідями.</p>
+<p>Це опитування не визначає ризик падіння й не замінює консультації лікаря.</p>
+<div class="secure"><svg><use href="#lock"/></svg>Без реєстрації. Відповіді залишаються у вас.</div></div>
+<div id="faq"><h2>Часті запитання</h2>
+<details><summary>Чи можна змінити відповідь?</summary>Так. Натисніть «Назад», щоб повернутися до попереднього запитання й обрати іншу відповідь.</details>
+<details><summary>Хто бачить мої відповіді?</summary>Сайт не надсилає відповіді на сервер. Коли ви починаєте спочатку або оновлюєте сторінку, відповіді стираються з вкладки. Завантажена пам’ятка залишиться на пристрої.</details>
+<details><summary>Що буде у файлі PDF?</summary>Усі вісім запитань з вашими відповідями й три поля для нотаток. Можна заповнити їх у програмі для PDF або від руки після друку.</details>
+<details class="examples"><summary>Які ситуації є в опитуванні?</summary>
+<p>Наприклад, як ви почуваєтеся на сходах і чи змінилися ваші прогулянки.</p>
+<div><img loading="lazy" src="media/story/example-1.jpg" alt="Чи стала потрібна опора під час ходьби?"><img loading="lazy" src="media/story/example-2.jpg" alt="Чи стали ви рідше гуляти через страх упасти?"></div>
+</details></div>
+
+</section>
+</section>
+<section id="quiz" class="wrap panel" hidden>
+<div class="quiz-content">
+
+<button id="back" class="plain"><svg><use href="#arrow"/></svg>Назад</button>
+<div class="tracking"><span id="topic"></span><span id="count"></span></div><progress max="8" aria-label="Хід опитування"></progress>
+<h2 id="question" tabindex="-1" aria-describedby="topic count purpose"></h2>
+<p id="purpose"></p>
+<div class="actions"><button id="yes" class="primary"><svg viewBox="0 0 24 24"><path d="m3 12 6 6L21 6"/></svg>Так</button><button id="no" class="secondary"><svg viewBox="0 0 24 24"><path d="m5 5 14 14m0-14L5 19"/></svg>Ні</button></div>
+</div>
+<div id="moment">
+  <div class="art" id="still" role="img">
+    <video id="sceneClip" muted loop playsinline preload="none" aria-hidden="true" hidden></video>
+  </div>
+  <button id="toggleScene" aria-label="Відтворити анімацію" aria-controls="sceneClip" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7Z"/></svg>
+  </button>
+</div>
+</section>
+<section id="result" class="wrap panel" hidden><div class="answers">
+<div class="tag">Опитування завершено</div>
+<h2 id="resultTitle" tabindex="-1"></h2>
+<p id="summary"></p>
+<div id="conversation"><h3>Можна почати так</h3><blockquote id="opening"></blockquote></div>
+<p class="notice">Опитування не визначає ризик падіння й не замінює консультації лікаря.</p>
+</div><div class="note"><div class="art doctor" role="img" aria-label="Олена розмовляє з лікаркою"></div>
+<h3>Візьміть пам’ятку на прийом</h3>
+<p>У PDF уже є всі 8 відповідей. Додайте нотатки у файлі або роздрукуйте його й заповніть від руки.</p>
+<a id="download" href="pamiatka.pdf" download="Stiikyi-krok.pdf" class="primary"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>Завантажити PDF</a>
+<p id="status" role="status"></p>
+<button id="prepare" type="button" aria-controls="topics">Що згадати перед прийомом<svg aria-hidden="true"><use href="#arrow"/></svg></button></div>
+<button id="consult" type="button" aria-controls="consultation" class="secondary">
+  <span>Індивідуальна консультація<small>Форма зворотного дзвінка</small></span>
+  <svg aria-hidden="true"><use href="#arrow"/></svg>
+</button>
+<section class="consultation" id="consultation" aria-labelledby="consultationTitle">
+  <div class="offer">
+    <div class="tag">Навчальний проєкт</div>
+    <h3 id="consultationTitle" tabindex="-1">Індивідуальна консультація</h3>
+    <p>Навчальний приклад форми для зв’язку з фахівцем. У ній можна вказати зручний час для розмови.</p>
+    <p class="privacy"><svg aria-hidden="true"><use href="#lock"/></svg>Ваші відповіді та PDF залишаються у вас.</p>
+  </div>
+  <div class="contact">
+    <a id="callbackLink" class="primary" href="callback.html" target="_blank" rel="noopener noreferrer" hidden>Замовити зворотний дзвінок ↗</a>
+    <form id="contactForm" aria-labelledby="contactHeading" aria-describedby="contactNotice" autocomplete="off">
+      <h4 id="contactHeading">Зворотний дзвінок</h4>
+      <p id="contactNotice">Навчальна форма. Прийом заявок вимкнено.</p>
+      <fieldset disabled>
+        <label>Ім’я <span>(необов’язково)</span>
+          <input id="contactName" name="name" maxlength="60" placeholder="Як до вас звертатися?">
+        </label>
+        <label>Номер телефону
+          <input id="contactPhone" name="phone" type="tel" required maxlength="32" placeholder="+380 XX XXX XX XX">
+        </label>
+        <label>Коли зручно говорити?
+          <select id="contactTime" name="time"><option value="any">У будь-який час</option><option value="morning">Вранці</option><option value="day">Удень</option><option value="evening">Увечері</option></select>
+        </label>
+        <label class="permission"><input id="contactConsent" name="consent" type="checkbox" required>Погоджуюся на використання моїх контактів для зворотного дзвінка.</label>
+        <button id="contactSubmit" class="primary" type="submit">Замовити дзвінок</button>
+      </fieldset>
+    </form>
+  </div>
+</section>
+<details id="topics" open>
+  <summary id="topicCount"></summary>
+  <p id="noTopics" hidden>Якщо є запитання, яких не було в опитуванні, занотуйте їх у пам’ятці. Згадайте, що змінилося на ваших звичних маршрутах і коли ви це помітили.</p>
+  <ul id="list"></ul>
+  <a href="pamiatka.pdf" target="_blank" rel="noopener">Відкрити порожній бланк PDF</a>
+</details>
+<div class="controls"><button class="plain" id="again">Пройти ще раз</button> <button class="plain" id="exit">На головну</button></div>
+</section>
+</main>
+<dialog id="movie" aria-label="Історія Олени"><form method="dialog"><button aria-label="Закрити відео">×</button></form>
+<video controls playsinline preload="none" poster="media/story/cover.jpg" aria-label="Олена розповідає про свій маршрут через парк" src="media/krok.mp4"><track kind="captions" srclang="uk" label="Українська"></video></dialog>
+<dialog id="packageDialog" aria-labelledby="packageTitle">
+  <form method="dialog"><button aria-label="Закрити деталі" autofocus>×</button></form>
+  <div class="tag">Навчальний проєкт</div>
+  <h2 id="packageTitle"></h2>
+  <div id="packageSummary"></div>
+  <ul id="packageServices"></ul>
+  <p>Усі консультації та ціни наведено для навчання. Запис і оплата недоступні.</p>
+</dialog>
+<footer><div class="wrap"><a data-home href="index.html">Стійкий крок</a> &nbsp; / &nbsp; Навчальний проєкт AI Launch Sprint</div></footer>
+</body></html>

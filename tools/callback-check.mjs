@@ -1,0 +1,72 @@
+import assert from 'node:assert/strict'
+import {onRequest} from '../functions/api/callback.js'
+
+const origin = 'https://stiikyi-krok.pages.dev'
+const bindings = {
+  CALLBACK_ENABLED:'true', TURNSTILE_SITE_KEY:'public-test', TURNSTILE_SECRET_KEY:'test-only',
+  TELEGRAM_BOT_TOKEN:'test-only', TELEGRAM_DB:database(['1','2'])
+}
+function database(ids) {
+  return {prepare:()=>({
+    all:async()=>({results:ids.map((chat_id,i)=>({chat_id,slot:i?'father':'owner'}))}),
+    first:async()=>({id:42}),bind:()=>({run:async()=>({meta:{changes:1}})})
+  })}
+}
+const data = {name:'Тест', phone:'050 000 00 00', time:'morning', consent:true, token:'test+token&check='}
+const captcha = {success:true, hostname:'stiikyi-krok.pages.dev'}
+let verified = captcha, delivered = true
+const calls = []
+globalThis.fetch = async (url, options) => {
+  assert.equal(options.redirect,"manual")
+  if(url === 'https://api.hcaptcha.com/siteverify') {
+    assert.equal(options.method,'POST')
+    assert.equal(options.headers['Content-Type'],'application/x-www-form-urlencoded')
+    const fields=Object.fromEntries(new URLSearchParams(options.body))
+    assert.deepEqual(fields,{secret:'test-only',sitekey:'public-test',response:data.token})
+    calls.push([url])
+    return Response.json(verified)
+  }
+  calls.push([url,JSON.parse(options.body)])
+  assert.equal(url,'https://api.telegram.org/bottest-only/sendMessage')
+  return Response.json({result:{message_id:7},ok:delivered===true || delivered===calls.at(-1)[1].chat_id})
+}
+function invoke(body, env=bindings, source=origin) {
+  const request = new Request(origin+'/api/callback',body ? {
+    method:'POST',headers:{origin:source,'content-type':'application/json'},body:JSON.stringify(body)
+  }:undefined)
+  return onRequest({request,env})
+}
+for(const key of Object.keys(bindings)) {
+  const incomplete = {...bindings, [key]:undefined}
+  assert.deepEqual(await (await invoke(null,incomplete)).json(),{enabled:false})
+  assert.equal((await invoke(data,incomplete)).status,403)
+}
+assert.equal((await invoke(data,{...bindings,CALLBACK_ENABLED:'false'})).status,403)
+for(const ids of [[],['1'],['1','1']]){
+  const env={...bindings,TELEGRAM_DB:database(ids)}
+  assert.deepEqual(await (await invoke(null,env)).json(),{enabled:false})
+  assert.equal((await invoke(data,env)).status,403)
+}
+assert.deepEqual(await (await invoke()).json(),{enabled:true,siteKey:'public-test'})
+assert.equal((await invoke(data,bindings,'https://invalid.example')).status,403)
+for(const patch of [{consent:false},{name:'name\nline'},{time:'bad'},{phone:'123'},{token:''},{answers:[1]}]){
+  assert.equal((await invoke({...data,...patch})).status,400)
+}
+assert.equal(calls.length,0)
+for(const patch of [{success:false},{hostname:'other.example'},{hostname:undefined}]){
+  verified={...captcha,...patch}
+  assert.equal((await invoke(data)).status,403)
+}
+assert.equal(calls.length,3)
+verified=captcha
+assert.equal((await invoke(data)).status,200)
+assert.deepEqual(calls.slice(-2).map(c=>c[1].chat_id),['1','2'])
+assert.match(calls.at(-1)[1].text,/\+380500000000/)
+assert.doesNotMatch(calls.at(-1)[1].text,/token|consent|answers/)
+delivered='2'
+assert.equal((await invoke(data)).status,200)
+delivered=false
+assert.equal((await invoke(data)).status,502)
+globalThis.fetch=async()=>{throw Error('offline')}
+assert.equal((await invoke(data)).status,502)
+console.log('PASS callback feature flag, validation, hCaptcha, Telegram payload and failures (mocked network)')

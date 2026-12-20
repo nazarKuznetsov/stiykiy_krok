@@ -1,0 +1,7 @@
+<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<linearGradient id="a" x1="0" x2=".95" y1=".1" y2=".75"><stop stop-color="#88f3ff"/><stop offset=".23" stop-color="#5ca6ff"/><stop offset=".63" stop-color="#1b49ef"/><stop offset="1" stop-color="#622eff"/></linearGradient>
+<linearGradient id="b" x2=".35" y2=".94"><stop stop-color="#fff"/><stop offset=".48" stop-color="#8bf6ff" stop-opacity=".05"/><stop offset="1" stop-color="#0719bc" stop-opacity=".55"/></linearGradient>
+<g id="foot"><path id="sole" d="M1 22C-1 13 1 1 10 1c8 0 10 9 9 18l-1 6H2zM3 29h14v4a7 7 0 0 1-14 0Z" fill="url(#a)"/><use href="#sole" fill="url(#b)" style="mix-blend-mode:soft-light"/><path d="M3 18Q1 3 11 3M5 31h9" fill="none" stroke="#fff" opacity=".8" stroke-linecap="round"/></g>
+</defs>
+<g transform="rotate(25 32 32)"><use href="#foot" x="9" y="21"/><use href="#foot" x="34" y="1"/></g></svg>

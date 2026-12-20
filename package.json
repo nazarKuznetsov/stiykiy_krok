@@ -1,0 +1,15 @@
+{
+  "name": "stiikyi-krok",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "test": "node tools/telegram-check.mjs && node tools/callback-check.mjs",
+    "test:browser": "mkdir -p .scratch/story && node tools/contact-check.cjs && node tools/crm-browser.cjs && python3 tools/http-check.py",
+    "build": "wrangler pages functions build functions --outdir .scratch/worker --compatibility-date 2025-09-01"
+  },
+  "devDependencies": {
+    "playwright": "1.62.1",
+    "wrangler": "4.176.0"
+  }
+}

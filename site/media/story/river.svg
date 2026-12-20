@@ -1,0 +1,36 @@
+<svg viewBox="0 0 1600 960" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="light" x1="0" x2="1" y1="0" y2=".6">
+      <stop stop-color="#fce4c2"/><stop offset=".36" stop-color="#fcf5e8"/><stop offset=".72" stop-color="#f8edd9"/><stop offset="1" stop-color="#f5c27b"/>
+    </linearGradient>
+    <linearGradient id="water" x1=".28" y1=".1" x2=".92" y2=".87">
+      <stop stop-color="#dcdac3"/><stop offset=".43" stop-color="#acc8b9"/><stop offset=".81" stop-color="#629c98"/><stop offset="1" stop-color="#285b60"/>
+    </linearGradient>
+    <linearGradient id="shore" x1=".1" y1=".45" x2="1" y2=".6">
+      <stop stop-color="#87b2a1" stop-opacity=".1"/><stop offset=".5" stop-color="#fff5c3"/><stop offset="1" stop-color="#cf7938" stop-opacity=".52"/>
+    </linearGradient>
+    <linearGradient id="leaf" x1=".15" y1=".85" x2=".9" y2=".25">
+      <stop stop-color="#a44d21"/><stop offset=".55" stop-color="#f39739"/><stop offset="1" stop-color="#ffe4a0"/>
+    </linearGradient>
+    <g id="ash">
+      <path d="M-58 2Q-22-47 55-2Q-6 44-58 2" fill="url(#leaf)"/>
+      <path d="M-67 1Q-21-4 49-2M-20-2L3-16M3-2L23 10" fill="none" stroke="#ffeec9" stroke-width="1.5"/>
+    </g>
+    <path id="bank" d="M-40 530C340 1060 895 744 1190 492S1470 157 1640 248"/>
+  </defs>
+  <rect width="1600" height="960" fill="url(#light)"/>
+  <path d="M-40 530C340 1060 895 744 1190 492S1470 157 1640 248V1000H-40Z" fill="url(#water)"/>
+  <use href="#bank" stroke="url(#shore)" fill="none" stroke-width="58"/>
+  <g stroke="white" fill="none" stroke-opacity=".63">
+    <use href="#bank" y="-28" stroke-width="2"/><use href="#bank" y="33"/><use href="#bank" y="47"/>
+    <use href="#bank" y="127" stroke-width="3"/><use href="#bank" y="132"/>
+    <use href="#bank" y="-98"/><use href="#bank" y="-105"/>
+    <path d="M-70 210Q160-110 700-29M-70 219Q160-101 700-20"/>
+  </g>
+  <g opacity=".8">
+    <use href="#ash" transform="translate(48 405) rotate(37) scale(.8)"/>
+    <use href="#ash" transform="translate(138 105) rotate(-23) scale(.65)"/>
+    <use href="#ash" transform="translate(1480 774) rotate(-34)"/>
+    <use href="#ash" transform="translate(1400 815) rotate(28) scale(.52)"/>
+  </g>
+</svg>
