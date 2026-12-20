@@ -17,6 +17,7 @@ wrangler="$root/node_modules/.bin/wrangler"
 mkdir -p .scratch
 release=$(mktemp -d .scratch/release-XXXXXXXX)
 git archive "$commit" site functions | tar -xf - -C "$release"
+printf '%s\n' "$commit" > "$release/site/revision.txt"
 (
   cd "$release"
   "$wrangler" pages download config stiikyi-krok
