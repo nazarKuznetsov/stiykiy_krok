@@ -13,6 +13,7 @@ function database(ids) {
   })}
 }
 const data = {name:'Тест', phone:'050 000 00 00', time:'morning', consent:true, token:'test+token&check='}
+let expectedToken=data.token
 const captcha = {success:true, hostname:'stiikyi-krok.pages.dev'}
 let verified = captcha, delivered = true
 const calls = []
@@ -22,7 +23,7 @@ globalThis.fetch = async (url, options) => {
     assert.equal(options.method,'POST')
     assert.equal(options.headers['Content-Type'],'application/x-www-form-urlencoded')
     const fields=Object.fromEntries(new URLSearchParams(options.body))
-    assert.deepEqual(fields,{secret:'test-only',sitekey:'public-test',response:data.token})
+    assert.deepEqual(fields,{secret:'test-only',sitekey:'public-test',response:expectedToken})
     calls.push([url])
     return Response.json(verified)
   }
@@ -63,6 +64,21 @@ assert.equal((await invoke(data)).status,200)
 assert.deepEqual(calls.slice(-2).map(c=>c[1].chat_id),['1','2'])
 assert.match(calls.at(-1)[1].text,/\+380500000000/)
 assert.doesNotMatch(calls.at(-1)[1].text,/token|consent|answers/)
+for(const [phone,length] of [['+380500000000',3000],['+380 50 000 0000',5500],['+380\u00a050\u202f000 00 00',2500]]){
+  expectedToken='x'.repeat(length)
+  const response=await invoke({...data,name:'Test User',phone,token:expectedToken})
+  assert.equal(response.status,200)
+  assert.match(calls.at(-1)[1].text,/\+380500000000/)
+}
+expectedToken=data.token
+const before=calls.length
+assert.equal((await invoke({...data,token:'x'.repeat(17000)})).status,413)
+for(const [field,value] of [['name','123'],['phone','+380 123'],['token',' ']]){
+  const response=await invoke({...data,[field]:value})
+  assert.equal(response.status,400)
+  assert.equal((await response.json()).field,field)
+}
+assert.equal(calls.length,before)
 delivered='2'
 assert.equal((await invoke(data)).status,200)
 delivered=false

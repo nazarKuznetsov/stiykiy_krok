@@ -1,5 +1,7 @@
 import {notifyOwners} from '../crm.js'
 const host = 'stiikyi-krok.pages.dev'
+// Bound the entire request, including the variable-length hCaptcha response.
+const maxBytes = 16 * 1024
 const times = new Map([
   ['any','У будь-який час'], ['morning','Вранці'], ['day','Удень'], ['evening','Увечері']
 ])
@@ -11,14 +13,14 @@ function validContact(body) {
   if (!body || typeof body !== 'object' ||
       Object.keys(body).some(k=>!['name','phone','time','consent','token'].includes(k))) return
   const {name,phone,time,consent,token} = body
-  if (consent !== true || !times.has(time) ||
-      typeof name !== 'string' || name.length>60 || !/^[\p{L}\p{M} ’ʼ'.-]*$/u.test(name) ||
-      typeof token !== 'string' || !token.trim() || token.length>2048 ||
-      typeof phone !== 'string' || phone.length>32 || !/^[+0-9 ()-]+$/.test(phone)) return
-  let number = phone.replace(/[ ()-]/g,'')
+  if (consent !== true || !times.has(time)) return
+  if (typeof name !== 'string' || name.length>60 || !/^[\p{L}\p{M} ’ʼ'.-]*$/u.test(name)) return {field:'name'}
+  if (typeof phone !== 'string' || phone.length>32) return {field:'phone'}
+  let number = phone.replace(/[ \u00a0\u202f()-]/g,'')
   if (/^0\d{9}$/.test(number)) number = '+38'+number
   if (/^380\d{9}$/.test(number)) number = '+'+number
-  if (!/^\+[1-9]\d{8,14}$/.test(number) || (number.startsWith('+380') && number.length!==13)) return
+  if (!/^\+[1-9]\d{8,14}$/.test(number) || (number.startsWith('+380') && number.length!==13)) return {field:'phone'}
+  if (typeof token !== 'string' || !token.trim()) return {field:'token'}
   return {name:name.trim(),number,time:times.get(time),token}
 }
 
@@ -57,14 +59,15 @@ export async function onRequest({request,env}) {
   if (!enabled || request.headers.get('Origin')!=='https://'+host) return reply(403)
   if (request.headers.get('Content-Type')?.split(';')[0]!=='application/json') return reply(415)
   const size = Number(request.headers.get('Content-Length'))
-  if (size>4096) return reply(413)
+  if (size>maxBytes) return reply(413)
   let contact
   try {
-    const raw = await request.text()
-    if (raw.length>4096) return reply(413)
-    contact = validContact(JSON.parse(raw))
+    const raw = await request.arrayBuffer()
+    if (raw.byteLength>maxBytes) return reply(413)
+    contact = validContact(JSON.parse(new TextDecoder().decode(raw)))
   } catch { return reply(400) }
   if (!contact) return reply(400)
+  if (contact.field) return reply(400,{ok:false,field:contact.field})
   try {
     const proof = await post('https://api.hcaptcha.com/siteverify',new URLSearchParams({
       secret:env.TURNSTILE_SECRET_KEY.trim(),sitekey:env.TURNSTILE_SITE_KEY.trim(),response:contact.token

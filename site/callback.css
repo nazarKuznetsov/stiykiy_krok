@@ -5,6 +5,7 @@ label,small{display:block}
 input,select{box-sizing:border-box;font:inherit;color:inherit;width:100%;margin-top:5px;border:1px solid #6c817b;border-radius:12px;padding:11px;background:#fffdf6}
 .consent{display:flex;align-items:flex-start;gap:12px;font-size:1.04rem;cursor:pointer}
 input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--teal)}
+input[aria-invalid=true]{border-color:#8e341c}
 button.primary{width:100%}
 button:disabled{opacity:.62;cursor:default}
 #error{color:#8e341c}

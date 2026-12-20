@@ -164,13 +164,19 @@
 </button>
 <section class="consultation" id="consultation" aria-labelledby="consultationTitle">
   <div class="offer">
-    <div class="tag">Навчальний проєкт</div>
-    <h3 id="consultationTitle" tabindex="-1">Індивідуальна консультація</h3>
-    <p>Навчальний приклад форми для зв’язку з фахівцем. У ній можна вказати зручний час для розмови.</p>
+    <div class="tag">Індивідуальна консультація</div>
+    <h3 id="consultationTitle" tabindex="-1">З чого почати розмову з лікарем?</h3>
+    <p>Розкажіть, як вам даються прогулянки чи підйом сходами. Під час дзвінка разом визначимо, про що варто запитати лікаря на прийомі.</p>
     <p class="privacy"><svg aria-hidden="true"><use href="#lock"/></svg>Ваші відповіді та PDF залишаються у вас.</p>
   </div>
   <div class="contact">
-    <a id="callbackLink" class="primary" href="callback.html" target="_blank" rel="noopener noreferrer" hidden>Замовити зворотний дзвінок ↗</a>
+    <div class="callAction">
+      <a id="callbackLink" class="primary" href="callback.html" target="_blank" rel="noopener noreferrer" aria-describedby="callHint" hidden>
+        <span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 3h3l2 5-2.5 2a15 15 0 0 0 6.5 6.5l2-2.5 5 2v3a2 2 0 0 1-2 2A18 18 0 0 1 3 5a2 2 0 0 1 2-2Z"/></svg>Замовити дзвінок<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></span>
+      </a>
+      <p id="callHint">У новій вкладці вкажіть номер телефону й оберіть зручний час для розмови.</p>
+      <p>Навчальний проєкт. Без запису на медичний прийом.</p>
+    </div>
     <form id="contactForm" aria-labelledby="contactHeading" aria-describedby="contactNotice" autocomplete="off">
       <h4 id="contactHeading">Зворотний дзвінок</h4>
       <p id="contactNotice">Навчальна форма. Прийом заявок вимкнено.</p>
@@ -223,11 +229,20 @@
   </div>
 </dialog>
 <footer><div class="wrap">
-  <div><a data-home href="index.html">Стійкий крок</a> &nbsp; / &nbsp; Навчальний проєкт AI Launch Sprint</div>
-  <nav aria-label="Документи проєкту, відкриються в новій вкладці">
-    <a href="legal.html#terms" target="_blank" rel="noopener noreferrer">Умови користування</a>
-    <a href="legal.html#privacy" target="_blank" rel="noopener noreferrer">Конфіденційність</a>
-    <a href="legal.html#cookies" target="_blank" rel="noopener noreferrer">Файли cookie</a>
-  </nav>
+  <div class="footerTop">
+    <a class="brand" data-home href="index.html" aria-label="Стійкий крок — на головну"><img alt="" src="media/story/mark.svg" width="46" height="46">Стійкий крок</a>
+    <div class="documents">
+      <div class="tag">Юридичні документи</div>
+      <nav aria-label="Юридичні документи, відкриються в новій вкладці">
+        <a href="legal.html#terms" target="_blank" rel="noopener noreferrer">Умови користування</a>
+        <a href="legal.html#privacy" target="_blank" rel="noopener noreferrer">Конфіденційність</a>
+        <a href="legal.html#cookies" target="_blank" rel="noopener noreferrer">Файли cookie</a>
+      </nav>
+    </div>
+  </div>
+  <div class="footerMeta">
+    <span>© 2026 Стійкий крок. Усі права захищені.</span>
+    <span>Навчальний проєкт AI Launch Sprint</span>
+  </div>
 </div></footer>
 </body></html>

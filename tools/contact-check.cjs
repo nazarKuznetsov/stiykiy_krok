@@ -12,6 +12,22 @@ const { pathToFileURL } = require('node:url')
     const click = id => page.locator('#'+id).click({timeout:9000})
     const brand = page.locator('header a.brand')
     const fit = async()=>assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+    const checkFooter = async target=>{
+      const footer = target.locator('footer')
+      const metrics = await footer.evaluate(f=>{
+        const box=f.getBoundingClientRect()
+        return {
+          gap:Math.round(document.documentElement.scrollHeight-box.bottom-scrollY),
+          overlaps:box.top<document.querySelector('main').getBoundingClientRect().bottom-1,
+          overflow:document.documentElement.scrollWidth>innerWidth
+        }
+      })
+      assert(Math.abs(metrics.gap)<=1,'Space below footer in px: '+metrics.gap)
+      assert(!metrics.overlaps && !metrics.overflow)
+      assert(await footer.locator('a.brand img').evaluate(img=>img.naturalWidth>0))
+      assert.match(await footer.innerText(),/© 2026 Стійкий крок/)
+      assert.equal(await footer.locator('nav a').count(),3)
+    }
     const result = async(positive=1)=>{
       await click('start')
       assert.match(await page.innerText('#count'),/1 з 8/)
@@ -20,6 +36,16 @@ const { pathToFileURL } = require('node:url')
       assert(await page.locator('#contactForm').isVisible())
     }
     assert(await page.locator('#start').isVisible())
+    await page.setViewportSize({width:1898,height:957})
+    await click('start')
+    await checkFooter(page)
+    await brand.click()
+    await page.setViewportSize({width:1366,height:900})
+    await checkFooter(page)
+    const callback = await browser.newPage({viewport:{width:1024,height:1100}})
+    await callback.goto(new URL('callback.html',page.url()).href)
+    await checkFooter(callback)
+    await callback.close()
     const policies = page.locator('footer a[href^="legal.html#"]')
     assert.deepEqual(await policies.evaluateAll(links=>links.map(a=>a.hash)),['#terms','#privacy','#cookies'])
     for(const link of await policies.all()){
@@ -28,6 +54,7 @@ const { pathToFileURL } = require('node:url')
       assert(await info.locator('section:target h2').isVisible())
       assert.equal(await info.locator('section:visible').count(),1)
       assert(await info.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+      await checkFooter(info)
       await info.close()
     }
     const promotion = page.locator('#practiceDetails')
@@ -153,6 +180,7 @@ const { pathToFileURL } = require('node:url')
       await fit()
       await click('size')
       await fit()
+      await checkFooter(page)
       await click('size')
     }
     await page.screenshot({path:'.scratch/contact-mobile.jpg',fullPage:true,animations:'disabled'})
@@ -177,6 +205,6 @@ const { pathToFileURL } = require('node:url')
     await page.locator('footer a[data-home]').click()
     assert.equal(await page.evaluate(()=>window.scrollY),0)
     assert.deepEqual(errors,[])
-    console.log('PASS logo, preparation, package cards and Telegram links, reset, inactive form and mobile layout')
+    console.log('PASS footer positioning, branding, preparation, package cards and Telegram links, reset, inactive form and mobile layout')
   }finally{await browser.close()}
 })()

@@ -11,7 +11,7 @@
 [hidden]{display:none!important}
 html{scroll-padding-top:24px}
 .large{font-size:125%}
-body{margin:0;min-height:100vh;background:var(--paper);color:var(--ink);font:1.16rem/1.53 "Helvetica Neue",Arial,sans-serif;overflow-wrap:anywhere;letter-spacing:-.012em}
+body{display:flex;flex-direction:column;margin:0;min-height:100vh;min-height:100dvh;background:var(--paper);color:var(--ink);font:1.16rem/1.53 "Helvetica Neue",Arial,sans-serif;overflow-wrap:anywhere;letter-spacing:-.012em}
 .wrap{width:min(87%,1420px);margin-inline:auto}
 a{color:var(--teal);text-underline-offset:5px}
 .bar,.brand,nav,button,.primary,.secure,.actions,.tag,.controls,.icon,.play,article,.tracking{display:flex;align-items:center}
@@ -54,7 +54,7 @@ p{color:var(--text);margin:18px 0 22px}
 #watch small{display:block;color:#ffeed6;font-size:.95rem;font-weight:400;margin-top:3px}
 .play{justify-content:center;width:53px;height:53px;border-radius:50%}
 .play svg{width:22px}
-.secure,footer{font-size:1.05rem;color:var(--text)}
+.secure{font-size:1.05rem;color:var(--text)}
 .secure{gap:10px;margin-top:26px}
 .steps{display:grid;grid-template-columns:repeat(3,1fr)}
 article{gap:clamp(16px,1.55vw,28px);justify-content:center}
@@ -76,7 +76,6 @@ dialog::backdrop{background:#031a20d6;backdrop-filter:blur(10px)}
 dialog form{display:flex;justify-content:end}
 dialog button{font-size:2rem;padding:0;width:54px}
 dialog video{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}
-footer{padding:26px 0;border-top:1px solid var(--line)}
 .panel{display:grid;grid-template-columns:1.12fr 1fr;align-items:center;max-width:1220px}
 .panel>*{min-width:0}
 .plain{display:inline-flex;color:var(--teal);padding:10px 0}
@@ -256,7 +255,6 @@ body[data-screen=home]{background:var(--paper)}
 .info>*{position:relative}
 .examples div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .examples img{width:100%;border-radius:14px}
-footer{background:#faf7efd9}
 @media(min-width:1041px) and (max-width:1160px){nav{padding:2px 16px;gap:14px}nav a{font-size:.97rem}}
 .bar{container-type:inline-size}
 #menuToggle{display:none;padding:0;width:46px;min-height:46px}
@@ -309,9 +307,9 @@ footer{background:#faf7efd9}
   [data-screen=home] header nav,#menuToggle,#watch,#motion,#toggleScene{background:var(--ink)}
 }
 
-a.brand,footer [data-home]{color:inherit;text-decoration:none}
+a.brand{color:inherit;text-decoration:none}
 a.brand{border-radius:12px}
-a.brand:hover,footer [data-home]:hover{text-decoration:underline;text-underline-offset:.2em}
+a.brand:hover{text-decoration:underline;text-underline-offset:.2em}
 #packages{margin-top:clamp(48px,5vw,82px);container-type:inline-size}
 #packages:focus{outline:none}
 #packages .tag{color:#7d401e}
@@ -411,15 +409,41 @@ body:has(#packageDialog[open]){overflow:hidden}
 .consultation>*{min-width:0}
 .offer .tag{color:#ffcf91}
 .offer .tag:before{background:currentColor}
-.offer h3{margin:18px 0;font:normal clamp(2rem,3.2vw,3.2rem)/1.07 Georgia,serif;letter-spacing:-.04em}
+.offer h3{text-wrap:balance;margin:18px 0;font:normal clamp(2rem,3.2vw,3.2rem)/1.07 Georgia,serif;letter-spacing:-.04em}
 .offer p{color:#fff8ee;margin:16px 0}
 .offer .privacy{display:flex;align-items:center;gap:10px;font-size:1rem;color:#d9ebe1;margin:24px 0 0}
 @media(max-width:540px){
   #consult{padding:14px;gap:8px}
 }
-.contact{padding:clamp(20px,2.1vw,32px);border:1px solid #fff9;border-radius:22px;background:#fffaf0f5;color:var(--ink);box-shadow:var(--glint)}
-#callbackLink:not([hidden]) + #contactForm{display:none}
-#callbackLink{background:var(--teal);color:white;width:100%}
+.contact:has(#callbackLink[hidden]){padding:clamp(20px,2.1vw,32px);border:1px solid #fff9;border-radius:22px;background:#fffaf0f5;color:var(--ink);box-shadow:var(--glint)}
+.callAction:has([hidden]),.callAction:has(#callbackLink:not([hidden])) + #contactForm{display:none}
+.callAction{text-align:center;max-width:26rem;margin:auto}
+.callAction p{font-size:.97rem;color:#cbe1da;margin:10px auto 0;text-wrap:balance}
+#callHint{font-size:1.08rem;color:var(--paper);margin-top:16px}
+#callbackLink{
+  position:relative;isolation:isolate;overflow:hidden;padding:5px;width:100%;border-radius:100px;
+  background:#103e3e;color:var(--ink);box-shadow:inset 0 0 0 2px #ffc47c9c,0 6px 24px #051f234d
+}
+#callbackLink span{
+  width:100%;display:flex;justify-content:center;align-items:center;gap:14px;padding:18px 14px;
+  border-radius:inherit;background:linear-gradient(165deg,#ffe4ad,#ffb45c);box-shadow:var(--glint)
+}
+#callbackLink svg:last-child{width:19px}
+#callbackLink:is(:hover,:focus-visible){box-shadow:inset 0 0 0 2px var(--gold),0 0 24px #ffbf7055}
+#callbackLink:focus-visible,footer :focus-visible{outline-color:#fff8df}
+@media(prefers-reduced-motion:no-preference){
+  #callbackLink:before{
+    content:'';position:absolute;top:0;left:0;z-index:-1;width:136px;height:40px;
+    offset-path:inset(1px round 100px);background:radial-gradient(ellipse,#fffef0 5%,#ffcc7c 32%,transparent 72%);
+    animation:callRim 5.5s linear infinite
+  }
+  @keyframes callRim{to{offset-distance:100%}}
+}
+@media(prefers-reduced-motion:reduce){#callbackLink:hover{transform:none}}
+@media(max-width:540px){
+  #callbackLink span{gap:7px;padding:16px 8px}
+  #callbackLink svg:last-child{display:none}
+}
 #contactHeading{font-size:1.55rem;letter-spacing:-.03em;line-height:1.2;margin:0}
 #contactNotice{font-size:1.04rem;color:#83451c;margin:5px 0 17px}
 #contactForm fieldset{margin:0;padding:0;border:0;min-width:0;display:grid;gap:14px}
@@ -440,18 +464,48 @@ body:has(#packageDialog[open]){overflow:hidden}
   .offer h3{font-size:clamp(1.6rem,6.8vw,2rem);margin:14px 0}
   .offer p{font-size:1.06rem;margin:10px 0}
   .offer .privacy{margin-top:16px}
-  .contact{padding:16px;border-radius:16px}
+  .contact:has(#callbackLink[hidden]){padding:16px;border-radius:16px}
 }
 
 #practiceDetails{margin-top:16px;padding:8px 0;color:#ffdfaa;font-size:1.04rem;line-height:1.45;text-align:left;font-weight:400;border-radius:4px}
 #practiceDetails strong{font-weight:600;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#ffdfaa80}
 #practiceDetails:hover strong{text-decoration-color:currentColor}
 #practiceDetails svg{width:20px}
-footer .wrap,footer nav,.legal nav{display:flex;align-items:center;flex-wrap:wrap;gap:6px 26px}
-footer .wrap{justify-content:space-between}
-footer nav,.legal nav{padding:0}
-footer nav a,.legal nav a{padding:12px 0;color:var(--teal);font-weight:500;text-decoration:underline;text-underline-offset:4px}
-.legal .wrap{max-width:880px}
+footer{
+  margin-top:auto;color:#fff9ee;font-size:1rem;
+  background:radial-gradient(ellipse at 42% 100%,#1a5653,transparent 65%),#0c3436
+}
+.footerTop{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:3%;padding-top:12px}
+.footerTop:before{content:'';grid-area:1/2;align-self:end;height:98px;background:url(media/story/kyiv.svg) center bottom/contain no-repeat}
+footer .brand{justify-self:start;margin-bottom:10px}
+footer .tag{color:#ffd090}
+footer .tag:before{background:currentColor}
+footer nav{padding:0;gap:0 26px;flex-wrap:wrap}
+footer nav a{padding:13px 0}
+footer a[target=_blank]:after{content:'↗';margin-left:.32em;color:var(--gold)}
+.footerMeta{
+  display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 20px;
+  padding:15px 0 17px;border-top:1px solid #bbe1d44d;color:#cee2dc
+}
+@media(max-width:68rem){
+  .footerTop{grid-template-columns:auto 1fr;gap:12px 18px;padding:24px 0 10px}
+  .footerTop:before{height:60px;background-position:right bottom}
+  footer .brand{margin:0}
+  .documents{grid-column:1/-1}
+}
+@media(max-width:42rem){
+  .footerTop:before{display:none}
+  .footerTop{display:block}
+  footer .brand{width:fit-content;margin-bottom:18px}
+  footer nav{display:block}
+  footer nav a{display:flex;justify-content:space-between;align-items:center}
+  footer nav a+a{border-top:1px solid #bbe1d426}
+  .footerMeta{font-size:.96rem}
+}
+
+.legal main nav{flex-wrap:wrap;gap:6px 26px;padding:0}
+.legal main nav a{padding:12px 0;color:var(--teal);font-weight:500;text-decoration:underline;text-underline-offset:4px}
+.legal>header,.legal>main{max-width:880px}
 .legal header{flex-wrap:wrap;padding-block:24px;color:var(--text);font-size:1rem}
 .legal main{margin:4vh auto 12vh}
 .legal h1{font-size:clamp(2rem,5vw,3.8rem);margin:0}
@@ -460,9 +514,9 @@ footer nav a,.legal nav a{padding:12px 0;color:var(--teal);font-weight:500;text-
 .legal h3{margin-top:28px}
 .legal section p{margin:12px 0}
 .legal:has(section:target) section:not(:target),.legal:not(:has(section:target)) section:not(#terms){display:none}
-.legal:not(:has(section:target)) a[href="#terms"],.legal:has(#terms:target) a[href="#terms"],.legal:has(#privacy:target) a[href="#privacy"],.legal:has(#cookies:target) a[href="#cookies"]{font-weight:bold;color:#803d15}
+.legal:not(:has(section:target)) main a[href="#terms"],.legal:has(#terms:target) main a[href="#terms"],.legal:has(#privacy:target) main a[href="#privacy"],.legal:has(#cookies:target) main a[href="#cookies"]{font-weight:bold;color:#803d15}
 @media(max-width:600px){
-  footer nav,.legal nav{gap:0 20px}
+  .legal main nav{gap:0 20px}
   #practiceDetails{margin-top:12px}
   #practiceDetails strong{display:block}
 }
