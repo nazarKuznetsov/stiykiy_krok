@@ -12,7 +12,12 @@ const reject = (status,reason) => reply(status,{ok:false,reason})
 
 // Expose only fixed categories, never the upstream payload or the user's token.
 function captchaFailure(proof) {
-  if (proof?.success===true) return proof.hostname===host ? null : reject(403,'captcha_host')
+  if (proof?.success===true) {
+    if (proof.hostname===host) return null
+    if (proof.hostname==='not-provided') return reject(403,'captcha_host_unreported')
+    if (!proof.hostname) return reject(403,'captcha_host_missing')
+    return reject(403,'captcha_host')
+  }
   const codes = new Set(Array.isArray(proof?.['error-codes']) ? proof['error-codes'] : [])
   if (['sitekey-secret-mismatch','invalid-input-secret','missing-input-secret','not-using-dummy-passcode'].some(c=>codes.has(c))) {
     return reject(503,'captcha_config')

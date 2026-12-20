@@ -61,7 +61,9 @@ for(const patch of [{success:false},{hostname:'other.example'},{hostname:undefin
 assert.equal(calls.length,3)
 for(const [proof,reason] of [
   [{success:true,hostname:'other.example'},'captcha_host'],
-  [{success:true,hostname:'not-provided'},'captcha_host'],
+  [{success:true,hostname:'not-provided'},'captcha_host_unreported'],
+  [{success:true},'captcha_host_missing'],
+  [{success:true,hostname:'pages.dev'},'captcha_host'],
   [{success:false,'error-codes':['invalid-input-secret']},'captcha_config'],
   [{success:false,'error-codes':['sitekey-secret-mismatch']},'captcha_config'],
   [{success:false,'error-codes':['missing-remoteip']},'captcha_network'],

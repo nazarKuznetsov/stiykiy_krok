@@ -52,8 +52,10 @@ const assert=require('node:assert/strict')
  const form=await browser.newPage()
  form.on('pageerror',e=>errors.push(e.message))
  const attempts=[]
+ let widgetReferrer
  await form.route('**/*',r=>{
   const req=r.request(),url=new URL(req.url())
+  if(url.origin==='https://js.hcaptcha.com') widgetReferrer=req.headers().referer
   if(url.origin==='https://js.hcaptcha.com') return r.fulfill({contentType:'application/javascript',body:`
    window.hcaptcha={
     render(id,options){
@@ -87,6 +89,7 @@ const assert=require('node:assert/strict')
  await form.check('[name=consent]')
  assert(await submit.isDisabled())
  await form.click('#captcha button')
+ assert.equal(widgetReferrer,origin+'/','The widget must receive just the site origin')
  await form.evaluate(()=>window.expire())
  assert(await submit.isDisabled())
  await form.click('#captcha button')
